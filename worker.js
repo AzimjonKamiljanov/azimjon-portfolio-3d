@@ -4,6 +4,8 @@
  * honeypot protection, strict origin allowlist, and hardened Telegram dispatch.
  */
 
+import { LOCALE_META, localizeHtml } from "./src/i18n/seo.js";
+
 const TURNSTILE_ORIGIN = "https://challenges.cloudflare.com";
 
 // Cloudflare Web Analytics injects its beacon from this origin. The policy
@@ -364,7 +366,45 @@ const SERVABLE_PATHS = new Set([
   "/manifest.webmanifest",
   "/site.webmanifest",
   "/desktop_overview_clean.png",
+  "/404.css",
+  "/.well-known/security.txt",
 ]);
+
+const RESUME_PATH = "/assets/Azimjon_Kamiljanov_CV.pdf";
+// Links to the previous file name are already out in the world.
+const LEGACY_RESUME_PATH = "/assets/Azimjon_Kamiljanov_Resume.pdf";
+
+// Vite appends an 8-character content hash to everything it bundles. Files
+// copied from public/ keep their names, so their content can change under the
+// same URL and they must never be cached as immutable.
+const HASHED_ASSET =
+  /^\/assets\/[^/]+-[A-Za-z0-9_-]{8}\.(js|css|woff2?|webp|png|jpe?g|svg)$/;
+
+export function cacheControlFor(path) {
+  if (HASHED_ASSET.test(path)) return "public, max-age=31536000, immutable";
+  if (
+    path === "/" ||
+    path === "/404.css" ||
+    path.endsWith(".html") ||
+    path.endsWith(".pdf")
+  ) {
+    return "public, max-age=0, must-revalidate";
+  }
+  if (
+    path.startsWith("/assets/") ||
+    path.startsWith("/mediapipe/") ||
+    path.endsWith(".webmanifest")
+  ) {
+    return "public, max-age=86400, stale-while-revalidate=604800";
+  }
+  return null;
+}
+
+function redirect(location) {
+  const headers = new Headers({ Location: location });
+  applySecurityHeaders(headers);
+  return new Response(null, { status: 301, headers });
+}
 
 export function isServablePath(path) {
   if (SERVABLE_PATHS.has(path)) return true;
@@ -381,9 +421,8 @@ function notFound(turnstileEnabled) {
   return new Response(NOT_FOUND_HTML, { status: 404, headers });
 }
 
-// Inline so a 404 costs no extra request and cannot itself 404. Styled with
-// the same tokens as the site, and self-contained because the CSP forbids
-// inline script and the page needs none.
+// The CSP is `style-src 'self'`, which blocks style attributes, so the page
+// takes its styling from a small stylesheet of its own.
 const NOT_FOUND_HTML = `<!DOCTYPE html>
 <html lang="uz">
 <head>
@@ -392,14 +431,14 @@ const NOT_FOUND_HTML = `<!DOCTYPE html>
 <meta name="robots" content="noindex">
 <title>404 — Sahifa topilmadi | Azimjon Kamiljanov</title>
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/404.css">
 </head>
-<body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#04060d;color:#d4d4d8;font-family:system-ui,-apple-system,sans-serif;text-align:center;padding:24px">
+<body>
 <main>
-<p style="font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#71717a;margin:0 0 12px">Signal yo'qoldi</p>
-<h1 style="font-size:clamp(32px,8vw,56px);margin:0 0 12px;color:#f4f4f5;letter-spacing:-.02em">404</h1>
-<p style="margin:0 0 32px;color:#a1a1aa;max-width:38ch;line-height:1.6">Bu orbitada hech narsa yo'q. Siz izlagan sahifa mavjud emas yoki ko'chirilgan.</p>
-<a href="/" style="display:inline-block;padding:12px 24px;border:1px solid rgba(255,255,255,.14);border-radius:999px;color:#f4f4f5;text-decoration:none;font-size:14px">Quyosh tizimiga qaytish</a>
+<p class="eyebrow">Signal yo'qoldi</p>
+<h1>404</h1>
+<p class="text">Bu orbitada hech narsa yo'q. Siz izlagan sahifa mavjud emas yoki ko'chirilgan.</p>
+<a href="/">Quyosh tizimiga qaytish</a>
 </main>
 </body>
 </html>`;
@@ -650,6 +689,13 @@ export default {
     const isDev = env.ENVIRONMENT === "dev";
     const turnstileEnabled = getTurnstileConfig(env).enabled;
 
+    if (url.hostname === "www.azimjon.dev") {
+      return redirect(`https://azimjon.dev${path}${url.search}`);
+    }
+    if (path === LEGACY_RESUME_PATH) {
+      return redirect(RESUME_PATH);
+    }
+
     // Public runtime config
     if (path === "/api/config") {
       if (request.method !== "GET" && request.method !== "HEAD") {
@@ -698,28 +744,47 @@ export default {
     }
 
     if (env.ASSETS && typeof env.ASSETS.fetch === "function") {
-      const assetRes = await env.ASSETS.fetch(request);
+      // Crawlers and link previews do not run the language switcher, so the
+      // page head is rewritten here for ?lang=en and ?lang=ru.
+      const lang = url.searchParams.get("lang");
+      const localize =
+        (path === "/" || path === "/index.html") &&
+        lang !== "uz" &&
+        Object.hasOwn(LOCALE_META, lang);
+
+      let assetRequest = request;
+      if (localize) {
+        // The asset's validator describes the Uzbek page, not the rewritten one.
+        const headers = new Headers(request.headers);
+        headers.delete("If-None-Match");
+        headers.delete("If-Modified-Since");
+        assetRequest = new Request(request, { headers });
+      }
+
+      const assetRes = await env.ASSETS.fetch(assetRequest);
+
+      // The SPA fallback answers a missing file with index.html and HTTP 200.
+      const isFile = SERVABLE_PREFIXES.some((p) => path.startsWith(p));
+      const type = assetRes.headers.get("Content-Type") || "";
+      if (isFile && !path.endsWith(".html") && type.includes("text/html")) {
+        return notFound(turnstileEnabled);
+      }
+
       const newHeaders = new Headers(assetRes.headers);
       applySecurityHeaders(newHeaders, turnstileEnabled);
 
-      // Fine-grained Cache-Control
-      if (
-        path.startsWith("/assets/") ||
-        path.startsWith("/mediapipe/") ||
-        path.endsWith(".task") ||
-        path.match(/\.[a-f0-9]{8,}\.(js|css|webp|woff2|png|jpg)$/)
-      ) {
-        newHeaders.set("Cache-Control", "public, max-age=31536000, immutable");
-      } else if (
-        path === "/manifest.webmanifest" ||
-        path === "/site.webmanifest"
-      ) {
-        newHeaders.set(
-          "Cache-Control",
-          "public, max-age=86400, stale-while-revalidate=604800",
-        );
-      } else if (path === "/" || path.endsWith(".html")) {
-        newHeaders.set("Cache-Control", "public, max-age=0, must-revalidate");
+      const cacheControl = cacheControlFor(path);
+      if (cacheControl && assetRes.status < 400) {
+        newHeaders.set("Cache-Control", cacheControl);
+      }
+
+      if (localize && assetRes.status === 200 && request.method === "GET") {
+        newHeaders.delete("ETag");
+        newHeaders.delete("Content-Length");
+        return new Response(localizeHtml(await assetRes.text(), lang), {
+          status: 200,
+          headers: newHeaders,
+        });
       }
 
       if (

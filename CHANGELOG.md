@@ -7,6 +7,31 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [Unreleased]
+
+### Added
+
+- Intro card with Projects, CV and Contact; name labels that follow the planets.
+- Per-language page head for `?lang=en` and `?lang=ru`, served by the Worker.
+- `security.txt`, Dependabot configuration, resume generated from site data.
+
+### Fixed
+
+- Project panels, the tour and the catalogue follow the chosen language.
+- `?lang=` is honoured; literal `'` sequences removed from the page.
+- Only content-hashed bundles are cached as immutable; missing assets 404.
+- The 404 page no longer relies on styles blocked by the CSP.
+- Links to private repositories removed; tour no longer names removed projects.
+- A selected planet stays in frame beside its panel.
+- Browser tests run on Windows and on a configurable port.
+
+### Changed
+
+- The guide opens only on request.
+- Claims in metadata, panels and the resume limited to what can be verified.
+
+---
+
 ## [2.1.0] - 2026-11-04
 
 ### Added

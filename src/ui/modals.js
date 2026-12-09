@@ -1,5 +1,7 @@
 import { playUiOpen, playUiClose } from "../audio/soundscape.js";
 import { renderMoonTerminal } from "./terminal.js";
+import { getLanguage, onLanguageChange } from "../i18n/i18n.js";
+import { localizeObject } from "../data/content.js";
 
 let activeTrapCleanup = null;
 
@@ -114,22 +116,20 @@ export function initModals({ onReturnToOrbit }) {
     });
   }
 
-  function openInfoModal(objData) {
-    if (!infoPanel) return;
-    currentOpenObject = objData;
-    playUiOpen();
+  /** Fills the panel in the current language; safe to call again. */
+  function renderObject(objData) {
+    const lang = getLanguage();
+    const view = localizeObject(objData, lang);
 
-    if (infoBadge)
-      infoBadge.textContent = objData.badge || "TIZIM TELEMETRIYASI";
+    if (infoBadge) infoBadge.textContent = view.badge || "TIZIM TELEMETRIYASI";
     if (infoTitle)
-      infoTitle.textContent =
-        objData.title || objData.name || "Noma'lum Obyekt";
+      infoTitle.textContent = view.title || view.name || "Noma'lum Obyekt";
     if (infoSubtitle)
-      infoSubtitle.textContent = objData.subtitle || objData.role || "";
+      infoSubtitle.textContent = view.subtitle || view.role || "";
 
     if (infoContent) {
       // Render multi-line content cleanly
-      const text = objData.content || objData.desc || "";
+      const text = view.content || view.desc || "";
       infoContent.innerHTML = text
         .split("\n\n")
         .map(
@@ -142,7 +142,7 @@ export function initModals({ onReturnToOrbit }) {
     // Tags
     if (infoTags) {
       infoTags.innerHTML = "";
-      const tags = objData.tags || [];
+      const tags = view.tags || [];
       tags.forEach((tag) => {
         const span = document.createElement("span");
         span.className = "tag";
@@ -153,7 +153,7 @@ export function initModals({ onReturnToOrbit }) {
 
     // Sun specific resume button
     if (sunResumeBtn) {
-      if (objData.isSun) {
+      if (view.isSun) {
         sunResumeBtn.style.display = "inline-flex";
       } else {
         sunResumeBtn.style.display = "none";
@@ -162,24 +162,24 @@ export function initModals({ onReturnToOrbit }) {
 
     // Action links
     if (infoActionBtn) {
-      if (objData.actionUrl) {
-        infoActionBtn.href = objData.actionUrl;
+      if (view.actionUrl) {
+        infoActionBtn.href = view.actionUrl;
         infoActionBtn.style.display = "inline-flex";
         const actionText = document.getElementById("info-action-text");
         if (actionText)
-          actionText.textContent = objData.actionText || "Batafsil / Aloqa";
+          actionText.textContent = view.actionText || "Batafsil / Aloqa";
       } else {
         infoActionBtn.style.display = "none";
       }
     }
 
     if (infoGithubBtn) {
-      if (objData.githubUrl) {
-        infoGithubBtn.href = objData.githubUrl;
+      if (view.githubUrl) {
+        infoGithubBtn.href = view.githubUrl;
         infoGithubBtn.style.display = "inline-flex";
         const githubText = document.getElementById("info-github-text");
         if (githubText)
-          githubText.textContent = objData.githubText || "GitHub Repo";
+          githubText.textContent = view.githubText || "GitHub Repo";
       } else {
         infoGithubBtn.style.display = "none";
       }
@@ -188,12 +188,12 @@ export function initModals({ onReturnToOrbit }) {
     // Moon Terminal mount
     if (moonTerminal) {
       if (
-        objData.id === "moon" ||
-        objData.isMoon ||
-        objData.name === "Moon" ||
-        objData.name === "Oy"
+        view.id === "moon" ||
+        view.isMoon ||
+        view.name === "Moon" ||
+        view.name === "Oy"
       ) {
-        renderMoonTerminal(document.documentElement.lang || "uz");
+        renderMoonTerminal(lang);
         moonTerminal.classList.remove("hidden");
         moonTerminal.style.display = "block";
       } else {
@@ -201,6 +201,17 @@ export function initModals({ onReturnToOrbit }) {
         moonTerminal.style.display = "none";
       }
     }
+  }
+
+  onLanguageChange(() => {
+    if (currentOpenObject) renderObject(currentOpenObject);
+  });
+
+  function openInfoModal(objData) {
+    if (!infoPanel) return;
+    currentOpenObject = objData;
+    playUiOpen();
+    renderObject(objData);
 
     infoPanel.classList.remove("hidden");
     infoPanel.setAttribute("role", "dialog");

@@ -1,0 +1,6 @@
+Contact: https://github.com/AzimjonKamiljanov/azimjon-portfolio-3d/security/advisories/new
+Contact: https://t.me/CyberAgentNexus
+Expires: 2027-11-30T00:00:00Z
+Preferred-Languages: uz, en, ru
+Canonical: https://azimjon.dev/.well-known/security.txt
+Policy: https://github.com/AzimjonKamiljanov/azimjon-portfolio-3d/blob/main/SECURITY.md

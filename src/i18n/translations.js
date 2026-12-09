@@ -8,9 +8,17 @@ export const translations = {
   // --------------------------------------------------------------------------
   ui: {
     uz: {
+      intro: {
+        role: "AI va full-stack dasturchi (talaba) · Toshkent",
+        lead: "Python va JavaScript: ovozli AI yordamchilari, Telegram botlari, veb-ilovalar va 3D interfeyslar. Har bir sayyora — bitta loyiha.",
+        projects: "Loyihalar",
+        cv: "CV (PDF)",
+        contact: "Bog'lanish",
+        close: "Yopish",
+      },
+      contactBtn: "Telegramda yozish",
       brandTitle: "AZIMJON KAMILJANOV",
-      brandSubtitle:
-        "AI & Full-Stack Dasturchi (Talaba) • 9 Sayyora Koinot Portfoliosi",
+      brandSubtitle: "AI & Full-Stack Dasturchi (Talaba)",
       overviewBtn: "Umumiy Ko'rinish",
       orbitActive: "Orbita: Harakatda",
       orbitPaused: "Orbita: To'xtatildi",
@@ -54,7 +62,7 @@ export const translations = {
         "Kiberxavfsizlik, infratuzilma va avtonom agent platformalari:",
       preloaderTitle: "DEEP SPACE TELEMETRY",
       preloaderSub: "Koinot tizimlari yuklanmoqda...",
-      preloaderStatus: "9 Sayyora • GLSL Shaderlar • 60 FPS",
+      preloaderStatus: "8 sayyora + Pluton",
       controlHints: "Tortish: Orbit • Skroll: Zoom • Bosish: Ko'rish",
       catalogSearchPlaceholder:
         "Loyihalarni qidirish (nomi, texnologiya, teg)...",
@@ -122,41 +130,32 @@ export const translations = {
         stops: {
           sun: {
             name: "Quyosh",
-            role: "Markaziy Yulduz • AI & Full-Stack Dasturchi (Talaba)",
           },
           mercury: {
             name: "Merkuriy",
-            role: "1-Sayyora • CareTrack Clinic Medical ERP",
           },
           venus: {
             name: "Venera",
-            role: "2-Sayyora • Jarvis-X Autonomous Voice AI",
           },
           earth: {
             name: "Yer",
-            role: "3-sayyora • Cyber Agent — ovozli AI agent",
           },
           moon: {
             name: "Oy",
-            role: "Yer Yo'ldoshi • To'g'ridan-to'g'ri Aloqa & Telegram Bot",
           },
-          mars: { name: "Mars", role: "4-Sayyora • UstaPro Master CAD 3D" },
-          jupiter: { name: "Yupiter", role: "5-Sayyora • Sentinel ECC Matrix" },
+          mars: { name: "Mars" },
+          jupiter: { name: "Yupiter" },
           saturn: {
             name: "Saturn",
-            role: "6-sayyora • Cosmic Portfolio — 3D veb",
           },
           uranus: {
             name: "Uran",
-            role: "7-Sayyora • Modern Full-Stack Ecosystem",
           },
           neptune: {
             name: "Neptun",
-            role: "8-Sayyora • AI & Deep Learning Research Lab",
           },
           pluto: {
             name: "Pluton",
-            role: "9-Sayyora • Google Jules & Poco Orchestrator",
           },
         },
       },
@@ -169,10 +168,9 @@ export const translations = {
           "Ekranni surib 360° aylantiring (Orbit), skroll orqali yaqinlashtiring (Zoom).",
         step2Title: "Sayyoralar va loyihalar",
         step2Desc:
-          "Har bir sayyora yirik loyiha. Ustiga bosib, texnik tafsilotlarini oching.",
+          "Har bir sayyora — GitHub'dagi bitta loyiha. Tafsilotlar uchun ustiga bosing.",
         step3Title: "Oy — To'g'ridan-to'g'ri Aloqa",
-        step3Desc:
-          "Yer yonidagi Oy — Telegram botga xabar yuborish va VoIP qo'ng'iroq markazi.",
+        step3Desc: "Yer yonidagi Oy — Telegram botga xabar yuborish paneli.",
         step4Title: "Yulduzlar & Interaktiv Katalog",
         step4Desc:
           "Loyihalar ro'yxatini nomi, texnologiyasi yoki tegi bo'yicha qidiring.",
@@ -206,9 +204,8 @@ export const translations = {
         notice:
           "Mendan (ya'ni Azimjondan) aniq va tezroq javob olish uchun barcha ma'lumotlarni to'g'ri kiriting.",
         directChannelsTitle: "To'g'ridan-to'g'ri Aloqa Kanallari:",
-        voipCallTitle: "VoIP Qo'ng'iroq (@CyberAgentNexus)",
-        voipHint:
-          "Kechiktirib bo'lmaydigan masalalar uchun Telegram VoIP qo'ng'irog'i. AI assistent javob berib, kerak bo'lsa shaxsan ulaydi.",
+        voipCallTitle: "Telegram kanali: @CyberAgentNexus",
+        voipHint: "Shoshilinch masalalar uchun ikkinchi Telegram manzilim.",
         topicCollab: "🤝 Hamkorlik",
         topicProject: "💼 Yangi Loyiha",
         topicConsulting: "⚡ AI Konsalting",
@@ -268,9 +265,17 @@ export const translations = {
       scaleSun: "Quyosh",
     },
     en: {
+      intro: {
+        role: "AI & full-stack developer (student) · Tashkent",
+        lead: "Python and JavaScript: voice AI assistants, Telegram bots, web apps and 3D interfaces. Each planet is one project.",
+        projects: "Projects",
+        cv: "CV (PDF)",
+        contact: "Contact",
+        close: "Close",
+      },
+      contactBtn: "Message on Telegram",
       brandTitle: "AZIMJON KAMILJANOV",
-      brandSubtitle:
-        "AI & Full-Stack Developer (Student) • 9-Planet Cosmic Portfolio",
+      brandSubtitle: "AI & Full-Stack Developer (Student)",
       overviewBtn: "Solar Overview",
       orbitActive: "Orbit: Running",
       orbitPaused: "Orbit: Paused",
@@ -305,7 +310,7 @@ export const translations = {
       closeModal: "Close",
       viewMore: "Explore →",
       catalogBadge: "PORTFOLIO CATALOG",
-      catalogHeading: "Azimjon Kamiljanov • Engineering Arsenal",
+      catalogHeading: "Azimjon Kamiljanov • All Projects",
       catalogDesc: "My repositories on GitHub:",
       stellarBadge: "STARS & CYBER ARSENAL",
       stellarHeading: "System Platforms, Security Arsenal & AI Infrastructure",
@@ -313,7 +318,7 @@ export const translations = {
         "Cybersecurity, infrastructure, and autonomous agent platforms:",
       preloaderTitle: "DEEP SPACE TELEMETRY",
       preloaderSub: "Initializing Deep Space Systems...",
-      preloaderStatus: "9 Planets • GLSL Shaders • 60 FPS",
+      preloaderStatus: "8 planets + Pluto",
       controlHints: "Drag: Orbit • Scroll: Zoom • Click: Inspect",
       catalogSearchPlaceholder: "Search projects (name, tech, tag)...",
       catAll: "All",
@@ -380,41 +385,32 @@ export const translations = {
         stops: {
           sun: {
             name: "Sun",
-            role: "Central Star • AI & Full-Stack Developer (Student)",
           },
           mercury: {
             name: "Mercury",
-            role: "Planet 1 • CareTrack Clinic Medical ERP",
           },
           venus: {
             name: "Venus",
-            role: "Planet 2 • Jarvis-X Autonomous Voice AI",
           },
           earth: {
             name: "Earth",
-            role: "Planet 3 • Cyber Agent — voice AI agent",
           },
           moon: {
             name: "Moon",
-            role: "Lunar Satellite • Direct Communications Terminal",
           },
-          mars: { name: "Mars", role: "Planet 4 • UstaPro Master CAD 3D" },
-          jupiter: { name: "Jupiter", role: "Planet 5 • Sentinel ECC Matrix" },
+          mars: { name: "Mars" },
+          jupiter: { name: "Jupiter" },
           saturn: {
             name: "Saturn",
-            role: "Planet 6 • Cosmic Portfolio — 3D web",
           },
           uranus: {
             name: "Uranus",
-            role: "Planet 7 • Modern Full-Stack Ecosystem",
           },
           neptune: {
             name: "Neptune",
-            role: "Planet 8 • AI & Deep Learning Research Lab",
           },
           pluto: {
             name: "Pluto",
-            role: "Planet 9 • Google Jules & Poco Orchestrator",
           },
         },
       },
@@ -426,10 +422,9 @@ export const translations = {
         step1Desc: "Drag to orbit 360°, scroll or pinch to zoom.",
         step2Title: "Planets and projects",
         step2Desc:
-          "Each planet represents a major system. Tap to inspect architecture and code.",
+          "Each planet is one of my GitHub projects. Click it for details.",
         step3Title: "Moon — Direct Communications",
-        step3Desc:
-          "The Moon next to Earth — direct Telegram uplink and VoIP call terminal.",
+        step3Desc: "The Moon next to Earth sends a message to my Telegram bot.",
         step4Title: "Stars & Interactive Catalog",
         step4Desc: "Filter and search all 28 systems via the Projects catalog.",
         step5Title: "Multilingual System (I18n)",
@@ -461,9 +456,8 @@ export const translations = {
         notice:
           "To receive a prompt reply from me (Azimjon), please enter all contact details accurately.",
         directChannelsTitle: "Direct Communication Channels:",
-        voipCallTitle: "VoIP Call (@CyberAgentNexus)",
-        voipHint:
-          "Direct Telegram VoIP call for urgent inquiries. AI assistant answers and routes to Azimjon when needed.",
+        voipCallTitle: "Telegram: @CyberAgentNexus",
+        voipHint: "A second Telegram address for urgent matters.",
         topicCollab: "🤝 Partnership",
         topicProject: "💼 New Project",
         topicConsulting: "⚡ AI Consulting",
@@ -520,9 +514,17 @@ export const translations = {
       scaleSun: "Sun",
     },
     ru: {
+      intro: {
+        role: "AI и full-stack разработчик (студент) · Ташкент",
+        lead: "Python и JavaScript: голосовые AI-ассистенты, Telegram-боты, веб-приложения и 3D-интерфейсы. Каждая планета — один проект.",
+        projects: "Проекты",
+        cv: "CV (PDF)",
+        contact: "Связаться",
+        close: "Закрыть",
+      },
+      contactBtn: "Написать в Telegram",
       brandTitle: "AZIMJON KAMILJANOV",
-      brandSubtitle:
-        "AI & Full-Stack Разработчик (Студент) • Портфолио 9 Планет",
+      brandSubtitle: "AI & Full-Stack разработчик (студент)",
       overviewBtn: "Обзор Системы",
       orbitActive: "Орбита: В движении",
       orbitPaused: "Орбита: На паузе",
@@ -565,7 +567,7 @@ export const translations = {
       stellarDesc: "Кибербезопасность, инфраструктура и платформы:",
       preloaderTitle: "DEEP SPACE TELEMETRY",
       preloaderSub: "Инициализация Космических Систем...",
-      preloaderStatus: "9 Планет • GLSL Шейдеры • 60 FPS",
+      preloaderStatus: "8 планет + Плутон",
       controlHints: "Тянуть: Орбита • Скролл: Зум • Клик: Обзор",
       catalogSearchPlaceholder: "Поиск проектов (название, технологии, тег)...",
       catAll: "Все",
@@ -631,38 +633,30 @@ export const translations = {
         stops: {
           sun: {
             name: "Солнце",
-            role: "Центральная Звезда • AI & Full-Stack Разработчик (Студент)",
           },
           mercury: {
             name: "Меркурий",
-            role: "Планета 1 • CareTrack Clinic Medical ERP",
           },
           venus: {
             name: "Венера",
-            role: "Планета 2 • Jarvis-X Autonomous Voice AI",
           },
           earth: {
             name: "Земля",
-            role: "Планета 3 • Cyber Agent — голосовой AI-агент",
           },
-          moon: { name: "Луна", role: "Спутник Земли • Терминал Прямой Связи" },
-          mars: { name: "Марс", role: "Планета 4 • UstaPro Master CAD 3D" },
-          jupiter: { name: "Юпитер", role: "Планета 5 • Sentinel ECC Matrix" },
+          moon: { name: "Луна" },
+          mars: { name: "Марс" },
+          jupiter: { name: "Юпитер" },
           saturn: {
             name: "Сатурн",
-            role: "Планета 6 • Cosmic Portfolio — 3D-веб",
           },
           uranus: {
             name: "Уран",
-            role: "Планета 7 • Modern Full-Stack Экосистема",
           },
           neptune: {
             name: "Нептун",
-            role: "Планета 8 • Лаборатория AI и Deep Learning",
           },
           pluto: {
             name: "Плутон",
-            role: "Планета 9 • Google Jules & Poco Оркестратор",
           },
         },
       },
@@ -674,10 +668,9 @@ export const translations = {
         step1Desc: "Вращайте на 360° (Orbit), используйте скролл для зума.",
         step2Title: "Планеты и проекты",
         step2Desc:
-          "Каждая планета — крупный проект. Нажмите для просмотра архитектуры.",
+          "Каждая планета — один из моих проектов на GitHub. Нажмите, чтобы узнать подробности.",
         step3Title: "Луна — Прямая Связь",
-        step3Desc:
-          "Луна возле Земли — терминал отправки сообщений в Telegram и VoIP звонков.",
+        step3Desc: "Луна возле Земли — отправка сообщения в мой Telegram-бот.",
         step4Title: "Звезды и Интерактивный Каталог",
         step4Desc:
           "Быстрый поиск и фильтрация всех 28 систем в каталоге проектов.",
@@ -711,9 +704,8 @@ export const translations = {
         notice:
           "Чтобы получить точный ответ от меня (Азимжона), укажите корректные контактные данные.",
         directChannelsTitle: "Прямые Каналы Связи:",
-        voipCallTitle: "VoIP Звонок (@CyberAgentNexus)",
-        voipHint:
-          "Telegram VoIP звонок для срочных вопросов. AI-ассистент ответит и при необходимости переведет на Азимжона.",
+        voipCallTitle: "Telegram: @CyberAgentNexus",
+        voipHint: "Второй Telegram-адрес для срочных вопросов.",
         topicCollab: "🤝 Партнерство",
         topicProject: "💼 Новый Проект",
         topicConsulting: "⚡ AI Консалтинг",
@@ -770,484 +762,37 @@ export const translations = {
     },
   },
 
-  // --------------------------------------------------------------------------
-  // 10 CELESTIAL BODIES (SUN, 9 PLANETS, MOON)
-  // --------------------------------------------------------------------------
-  celestial: {
-    sun: {
-      uz: {
-        badge: "Markaziy yulduz • Profil",
-        title: "Azimjon Kamiljanov",
-        subtitle: "AI va full-stack yo'nalishidagi talaba dasturchi",
-        content: `PDP Universitetida sun'iy intellekt yo'nalishi 2-kurs talabasi va School 21 Tashkent ishtirokchisi (kiberxavfsizlik).
-
-Asosan Python va JavaScript bilan ishlayman: ovozli AI yordamchilari, Telegram botlari, veb-ilovalar va 3D interfeyslar. Quyidagi sayyoralar — GitHub'dagi haqiqiy repozitoriyalarim.`,
-        tags: [
-          "Python",
-          "JavaScript",
-          "Three.js",
-          "Telegram Bot API",
-          "Docker",
-          "Linux",
-        ],
-      },
-      en: {
-        badge: "Central star • Profile",
-        title: "Azimjon Kamiljanov",
-        subtitle: "Student developer, AI and full-stack",
-        content: `Second-year AI student at PDP University, and a participant at School 21 Tashkent (cybersecurity).
-
-I work mostly in Python and JavaScript: voice AI assistants, Telegram bots, web applications and 3D interfaces. The planets below are my actual GitHub repositories.`,
-        tags: [
-          "Python",
-          "JavaScript",
-          "Three.js",
-          "Telegram Bot API",
-          "Docker",
-          "Linux",
-        ],
-      },
-      ru: {
-        badge: "Центральная звезда • Профиль",
-        title: "Азимжон Камилжанов",
-        subtitle: "Студент-разработчик, AI и full-stack",
-        content: `Студент 2 курса направления искусственного интеллекта в PDP University, участник School 21 Tashkent (кибербезопасность).
-
-Работаю в основном на Python и JavaScript: голосовые AI-ассистенты, Telegram-боты, веб-приложения и 3D-интерфейсы. Планеты ниже — мои реальные репозитории на GitHub.`,
-        tags: [
-          "Python",
-          "JavaScript",
-          "Three.js",
-          "Telegram Bot API",
-          "Docker",
-          "Linux",
-        ],
-      },
+  // Contact panel on the Moon. Sun and planet text lives in projects.json.
+  moon: {
+    uz: {
+      badge: "Yer Yo'ldoshi • Aloqa & Hamkorlik",
+      title: "Bog'lanish",
+      subtitle: "Xabar to'g'ridan-to'g'ri Telegram botimga boradi",
+      content:
+        "Talaba dasturchiman. Python va JavaScript bilan ovozli AI yordamchilari, Telegram botlari, veb-ilovalar va 3D interfeyslar ustida ishlayman; School 21'da kiberxavfsizlikni o'rganyapman.\n\nQuyidagi forma orqali xabar yuboring yoki pochta va Telegram orqali yozing.",
+      tags: ["Telegram", "Email", "GitHub", "Toshkent"],
+      actionText: "Telegramda Yozish",
+      githubText: "GitHub Profil",
     },
-    Mercury: {
-      uz: {
-        badge: "1-sayyora • Veb-ilova",
-        title: "CareTrack Clinic",
-        subtitle: "Klinika uchun bemor va qabul hisobini yuritish ilovasi",
-        content: `Express va EJS asosidagi server tomonda render qilinadigan veb-ilova. Ma'lumotlar sql.js orqali saqlanadi, kirish express-session va bcryptjs bilan himoyalangan, qrcode kutubxonasi bilan QR kodlar generatsiya qilinadi.
-
-Repozitoriya ochiq, JavaScript/CSS/EJS da yozilgan.`,
-        tags: ["Express", "EJS", "sql.js", "bcryptjs", "express-session", "QR"],
-      },
-      en: {
-        badge: "1st planet • Web application",
-        title: "CareTrack Clinic",
-        subtitle: "Patient and appointment records for a clinic",
-        content: `A server-rendered web application built on Express and EJS. Data is kept through sql.js, sign-in is handled by express-session with bcryptjs hashing, and QR codes are generated with the qrcode library.
-
-Public repository, written in JavaScript, CSS and EJS.`,
-        tags: ["Express", "EJS", "sql.js", "bcryptjs", "express-session", "QR"],
-      },
-      ru: {
-        badge: "1-я планета • Веб-приложение",
-        title: "CareTrack Clinic",
-        subtitle: "Учёт пациентов и приёмов для клиники",
-        content: `Веб-приложение с серверным рендерингом на Express и EJS. Данные хранятся через sql.js, вход защищён express-session и bcryptjs, QR-коды генерируются библиотекой qrcode.
-
-Открытый репозиторий, написан на JavaScript, CSS и EJS.`,
-        tags: ["Express", "EJS", "sql.js", "bcryptjs", "express-session", "QR"],
-      },
+    en: {
+      badge: "Moon • Contact & Collaboration",
+      title: "Get in touch",
+      subtitle: "Your message goes straight to my Telegram bot",
+      content:
+        "I am a student developer. I work in Python and JavaScript on voice AI assistants, Telegram bots, web apps and 3D interfaces, and I am learning cybersecurity at School 21.\n\nSend a message with the form below, or write by email or Telegram.",
+      tags: ["Telegram", "Email", "GitHub", "Tashkent"],
+      actionText: "Chat on Telegram",
+      githubText: "GitHub Profile",
     },
-    Venus: {
-      uz: {
-        badge: "2-sayyora • AI yordamchi",
-        title: "Jarvis-X",
-        subtitle: "Modulli, oflayn ishlay oladigan ko'p tilli AI yordamchi",
-        content: `GitHub tavsifida shunday ta'riflangan: modulli, oflayn rejimda ishlay oladigan va ingliz hamda o'zbek tillarini qo'llab-quvvatlaydigan AI yordamchi.
-
-Python asosida, Makefile va shell skriptlari bilan yig'iladi. Repozitoriya ochiq.`,
-        tags: ["Python", "Makefile", "Shell", "Offline", "EN / UZ"],
-      },
-      en: {
-        badge: "2nd planet • AI assistant",
-        title: "Jarvis-X",
-        subtitle: "A modular, offline-capable, multilingual assistant",
-        content: `Described in its own repository as a modular AI assistant that can run offline and works in both English and Uzbek.
-
-Built in Python, assembled with a Makefile and shell scripts. Public repository.`,
-        tags: ["Python", "Makefile", "Shell", "Offline", "EN / UZ"],
-      },
-      ru: {
-        badge: "2-я планета • AI-ассистент",
-        title: "Jarvis-X",
-        subtitle: "Модульный многоязычный ассистент с офлайн-режимом",
-        content: `В описании репозитория: модульный AI-ассистент, способный работать офлайн и поддерживающий английский и узбекский языки.
-
-Написан на Python, собирается через Makefile и shell-скрипты. Открытый репозиторий.`,
-        tags: ["Python", "Makefile", "Shell", "Offline", "EN / UZ"],
-      },
-    },
-    Earth: {
-      uz: {
-        badge: "3-sayyora • Ovozli AI agent",
-        title: "Cyber Agent",
-        subtitle: "O'zbek tilida gaplashadigan shaxsiy ovozli yordamchi",
-        content: `Telefon va quloqchin orqali o'zbek tilida muloqot qiladigan, ish stantsiyasini nazorat ostidagi vositalar qatlami orqali boshqaradigan shaxsiy yordamchi.
-
-Ovoz uchta rejimda ishlaydi: WebSocket orqali Gemini Live past kechikishli oqim; mahalliy faster-whisper + Gemini Flash + mahalliy TTS; va to'liq mahalliy rejim — faster-whisper + Ollama (qwen3:8b) + mahalliy TTS.
-
-Bepul tariflar va mahalliy modellar hisobiga qo'shimcha xarajatsiz ishlaydi.`,
-        tags: [
-          "Gemini Live",
-          "faster-whisper",
-          "Ollama",
-          "WebSocket",
-          "Python",
-          "O'zbek tili",
-        ],
-      },
-      en: {
-        badge: "3rd planet • Voice AI agent",
-        title: "Cyber Agent",
-        subtitle: "A personal voice-first assistant that speaks Uzbek",
-        content: `A personal assistant that converses in Uzbek through a phone and earbuds, and controls a workstation through a policy-controlled tool layer.
-
-Voice runs in three modes: low-latency Gemini Live streaming over WebSocket; local faster-whisper into Gemini Flash into local TTS; and a fully local mode of faster-whisper into Ollama (qwen3:8b) into local TTS.
-
-Runs at no extra cost by combining free tiers with local models.`,
-        tags: [
-          "Gemini Live",
-          "faster-whisper",
-          "Ollama",
-          "WebSocket",
-          "Python",
-          "O'zbek tili",
-        ],
-      },
-      ru: {
-        badge: "3-я планета • Голосовой AI-агент",
-        title: "Cyber Agent",
-        subtitle: "Персональный голосовой ассистент на узбекском языке",
-        content: `Персональный ассистент, который общается на узбекском через телефон и наушники и управляет рабочей станцией через контролируемый слой инструментов.
-
-Голос работает в трёх режимах:низколатентный Gemini Live по WebSocket; локальный faster-whisper → Gemini Flash → локальный TTS; и полностью локальный режим faster-whisper → Ollama (qwen3:8b) → локальный TTS.
-
-Работает без дополнительных затрат за счёт бесплатных тарифов и локальных моделей.`,
-        tags: [
-          "Gemini Live",
-          "faster-whisper",
-          "Ollama",
-          "WebSocket",
-          "Python",
-          "O'zbek tili",
-        ],
-      },
-    },
-    Mars: {
-      uz: {
-        badge: "4-sayyora • Telegram bot",
-        title: "Detektiv (Mafia) bot",
-        subtitle: "O'zbek tilidagi Telegram mafiya o'yini boti",
-        content: `Guruhlarda va shaxsiy xabarlarda o'ynaladigan mafiya/detektiv o'yini boti. Asinxron Python arxitekturasi: python-telegram-bot 22.8 va aiosqlite.
-
-Rollar, ovoz berish va o'yin bosqichlari to'liq hujjatlashtirilgan. Docker va Procfile orqali joylashtiriladi.`,
-        tags: [
-          "python-telegram-bot 22.8",
-          "aiosqlite",
-          "httpx",
-          "Docker",
-          "Async",
-        ],
-      },
-      en: {
-        badge: "4th planet • Telegram bot",
-        title: "Mafia / Detective bot",
-        subtitle: "An Uzbek-language Mafia game bot for Telegram",
-        content: `A Mafia-style social deduction game played in Telegram groups and direct messages. Built on an async Python stack: python-telegram-bot 22.8 with aiosqlite.
-
-Roles, voting and game phases are documented in the repository. Deployed via Docker and a Procfile.`,
-        tags: [
-          "python-telegram-bot 22.8",
-          "aiosqlite",
-          "httpx",
-          "Docker",
-          "Async",
-        ],
-      },
-      ru: {
-        badge: "4-я планета • Telegram-бот",
-        title: "Бот «Детектив» (Мафия)",
-        subtitle: "Бот для игры в мафию на узбекском языке",
-        content: `Игра в мафию для групп и личных сообщений Telegram. Асинхронный Python-стек: python-telegram-bot 22.8 и aiosqlite.
-
-Роли, голосование и фазы игры задокументированы в репозитории. Разворачивается через Docker и Procfile.`,
-        tags: [
-          "python-telegram-bot 22.8",
-          "aiosqlite",
-          "httpx",
-          "Docker",
-          "Async",
-        ],
-      },
-    },
-    Jupiter: {
-      uz: {
-        badge: "5-sayyora • Avtonom agent",
-        title: "Elite AI Agent",
-        subtitle: "Xotira va qidiruv vositalari bilan jihozlangan agent",
-        content: `Python asosidagi avtonom agent. Vektor xotira uchun chromadb, veb qidiruv uchun duckduckgo-search, ma'lumot sxemalari uchun pydantic va terminal interfeysi uchun rich ishlatiladi.
-
-Repozitoriya ochiq; hujjatlarida ko'p modelli orkestratsiya va RAG tavsiflangan.`,
-        tags: ["Python", "pydantic", "chromadb", "httpx", "rich", "DuckDuckGo"],
-      },
-      en: {
-        badge: "5th planet • Autonomous agent",
-        title: "Elite AI Agent",
-        subtitle: "An agent with vector memory and search tools",
-        content: `An autonomous agent in Python. It uses chromadb for vector memory, duckduckgo-search for web lookups, pydantic for data schemas and rich for its terminal interface.
-
-Public repository; its documentation describes multi-model orchestration and RAG.`,
-        tags: ["Python", "pydantic", "chromadb", "httpx", "rich", "DuckDuckGo"],
-      },
-      ru: {
-        badge: "5-я планета • Автономный агент",
-        title: "Elite AI Agent",
-        subtitle: "Агент с векторной памятью и инструментами поиска",
-        content: `Автономный агент на Python. Использует chromadb для векторной памяти, duckduckgo-search для веб-поиска, pydantic для схем данных и rich для терминального интерфейса.
-
-Открытый репозиторий; в документации описаны мультимодельная оркестрация и RAG.`,
-        tags: ["Python", "pydantic", "chromadb", "httpx", "rich", "DuckDuckGo"],
-      },
-    },
-    Saturn: {
-      uz: {
-        badge: "6-sayyora • 3D veb",
-        title: "Cosmic Portfolio",
-        subtitle: "React asosidagi 3D portfolio — shu saytning salafi",
-        content: `Next.js va react-three-fiber asosida qurilgan 3D portfolio. Sahna uchun drei yordamchilari, holat boshqaruvi uchun zustand, animatsiya uchun GSAP va framer-motion ishlatilgan.
-
-Hozir ko'rib turganingiz shu loyihaning keyingi, vanilla Three.js'dagi qayta yozilgan versiyasi.`,
-        tags: [
-          "Next.js",
-          "react-three-fiber",
-          "drei",
-          "zustand",
-          "GSAP",
-          "TypeScript",
-        ],
-      },
-      en: {
-        badge: "6th planet • 3D web",
-        title: "Cosmic Portfolio",
-        subtitle: "A React-based 3D portfolio — the predecessor of this site",
-        content: `A 3D portfolio built with Next.js and react-three-fiber, using drei helpers for the scene, zustand for state and GSAP with framer-motion for animation.
-
-The site you are looking at now is the later rewrite of this project in vanilla Three.js.`,
-        tags: [
-          "Next.js",
-          "react-three-fiber",
-          "drei",
-          "zustand",
-          "GSAP",
-          "TypeScript",
-        ],
-      },
-      ru: {
-        badge: "6-я планета • 3D-веб",
-        title: "Cosmic Portfolio",
-        subtitle: "3D-портфолио на React — предшественник этого сайта",
-        content: `3D-портфолио на Next.js и react-three-fiber, с помощниками drei для сцены, zustand для состояния и GSAP вместе с framer-motion для анимации.
-
-Сайт, который вы видите сейчас, — более поздняя переработка этого проекта на чистом Three.js.`,
-        tags: [
-          "Next.js",
-          "react-three-fiber",
-          "drei",
-          "zustand",
-          "GSAP",
-          "TypeScript",
-        ],
-      },
-    },
-    Uranus: {
-      uz: {
-        badge: "7-sayyora • Shu sayt",
-        title: "3D Quyosh tizimi portfoliosi",
-        subtitle: "Siz hozir ko'rib turgan sayt",
-        content: `Vanilla Three.js va GLSL shaderlarida qurilgan quyosh tizimi. Vite bilan yig'iladi, Cloudflare Workers'da joylashtirilgan.
-
-Veb-kamera orqali qo'l harakatlari bilan boshqarish MediaPipe Hands yordamida amalga oshirilgan — model brauzerda ishlaydi, video hech qayerga yuborilmaydi.
-
-Uch tilda: o'zbek, ingliz, rus.`,
-        tags: [
-          "Three.js",
-          "WebGL",
-          "GLSL",
-          "MediaPipe",
-          "Cloudflare Workers",
-          "Vite",
-        ],
-      },
-      en: {
-        badge: "7th planet • This site",
-        title: "3D Solar System portfolio",
-        subtitle: "The site you are looking at",
-        content: `A solar system built in vanilla Three.js with GLSL shaders, bundled by Vite and deployed on Cloudflare Workers.
-
-Hand control through the webcam uses MediaPipe Hands; the model runs in the browser and no video leaves the device.
-
-Available in Uzbek, English and Russian.`,
-        tags: [
-          "Three.js",
-          "WebGL",
-          "GLSL",
-          "MediaPipe",
-          "Cloudflare Workers",
-          "Vite",
-        ],
-      },
-      ru: {
-        badge: "7-я планета • Этот сайт",
-        title: "3D-портфолио «Солнечная система»",
-        subtitle: "Сайт, который вы сейчас просматриваете",
-        content: `Солнечная система на чистом Three.js с GLSL-шейдерами, собирается через Vite и развёрнута на Cloudflare Workers.
-
-Управление жестами рук через веб-камеру реализовано на MediaPipe Hands: модель работает в браузере, видео никуда не отправляется.
-
-Доступен на узбекском, английском и русском.`,
-        tags: [
-          "Three.js",
-          "WebGL",
-          "GLSL",
-          "MediaPipe",
-          "Cloudflare Workers",
-          "Vite",
-        ],
-      },
-    },
-    Neptune: {
-      uz: {
-        badge: "8-sayyora • Mobil",
-        title: "Poco",
-        subtitle: "Telefon yordamchisi",
-        content: `Kotlin'da yozilgan telefon yordamchisi.
-
-Repozitoriya yopiq, shuning uchun bu yerda faqat tasdiqlangan ma'lumot keltirilgan: asosiy til Kotlin, GitHub tavsifi — «Your phone assistant».`,
-        tags: ["Kotlin", "Android", "Yopiq repo"],
-      },
-      en: {
-        badge: "8th planet • Mobile",
-        title: "Poco",
-        subtitle: "A phone assistant",
-        content: `A phone assistant written in Kotlin.
-
-The repository is private, so only what can be confirmed is stated here: the primary language is Kotlin, and its GitHub description reads “Your phone assistant”.`,
-        tags: ["Kotlin", "Android", "Yopiq repo"],
-      },
-      ru: {
-        badge: "8-я планета • Мобильное",
-        title: "Poco",
-        subtitle: "Ассистент для телефона",
-        content: `Ассистент для телефона, написанный на Kotlin.
-
-Репозиторий закрытый, поэтому здесь указано только подтверждённое: основной язык — Kotlin, описание на GitHub — «Your phone assistant».`,
-        tags: ["Kotlin", "Android", "Yopiq repo"],
-      },
-    },
-    Pluto: {
-      uz: {
-        badge: "Mitti sayyora • Yopiq ishlanma",
-        title: "CyberAgent",
-        subtitle: "Ishlanmoqda — yopiq repozitoriya",
-        content: `Python, shell va Docker asosidagi yopiq repozitoriya.
-
-Repo yopiq va hujjati e'lon qilinmagan, shuning uchun bu yerda uni batafsil tavsiflamayman. Ochiq Cyber Agent loyihasi uchun 3-sayyoraga qarang.`,
-        tags: ["Python", "Shell", "Docker", "Yopiq repo"],
-      },
-      en: {
-        badge: "Dwarf planet • Private work",
-        title: "CyberAgent",
-        subtitle: "In progress — private repository",
-        content: `A private repository built around Python, shell and Docker.
-
-It is private and carries no published documentation, so it is not described in detail here. For the public Cyber Agent project, see the third planet.`,
-        tags: ["Python", "Shell", "Docker", "Yopiq repo"],
-      },
-      ru: {
-        badge: "Карликовая планета • Закрытая разработка",
-        title: "CyberAgent",
-        subtitle: "В разработке — закрытый репозиторий",
-        content: `Закрытый репозиторий на Python, shell и Docker.
-
-Репозиторий приватный и без опубликованной документации, поэтому подробного описания здесь нет. Публичный проект Cyber Agent — на третьей планете.`,
-        tags: ["Python", "Shell", "Docker", "Yopiq repo"],
-      },
-    },
-    moon: {
-      uz: {
-        badge: "Yer Yo'ldoshi • Aloqa & Hamkorlik",
-        title: "Bog'lanish & To'g'ridan-to'g'ri Aloqa",
-        subtitle:
-          "Azimjon Kamiljanov Bilan Hamkorlik, Maslahat va Jonli Muloqot",
-        content: `Mening professional bilim va muhandislik salohiyatim:
-• Katta hajmli AI Agent tizimlari va avtonom robot-dasturlar qurish
-• Yuqori yuklamali mikroxizmatlar va taqsimlangan arxitektura
-• WebGL / Three.js 3D interaktiv veb-grafika va injiniring
-• DevSecOps, Docker klasterlari va kiberxavfsizlik
-
-Quyidagi terminal orqali to'g'ridan-to'g'ri Telegram botga xabar yuborishingiz, shaxsiy pochtamga yozishingiz yoki favqulodda muhim masalalar bo'yicha Telegram orqali (@CyberAgentNexus) jonli VoIP qo'ng'iroq qilishingiz mumkin.`,
-        tags: [
-          "Telegram Direct",
-          "Telegram Bot",
-          "VoIP Qo'ng'iroq",
-          "Email",
-          "GitHub",
-          "Toshkent",
-        ],
-        actionText: "Telegramda Yozish",
-        githubText: "GitHub Profil",
-      },
-      en: {
-        badge: "Moon • Contact & Collaboration",
-        title: "Direct Communications & Partnerships",
-        subtitle:
-          "Reach Out to Azimjon Kamiljanov for Engineering, AI & Direct VoIP Call",
-        content: `Specialized engineering competencies:
-• Autonomous multi-agent AI ecosystems and neural orchestration
-• High-throughput distributed backends and low-latency APIs
-• Immersive 3D WebGL / Three.js spatial experiences
-• DevSecOps, Dockerized clusters, and application security
-
-Use the terminal below to dispatch an encrypted message to Azimjon's Telegram bot, write via email, or initiate an urgent direct Telegram VoIP call to @CyberAgentNexus.`,
-        tags: [
-          "Telegram Direct",
-          "Telegram Bot",
-          "VoIP Calling",
-          "Email",
-          "GitHub",
-          "Tashkent",
-        ],
-        actionText: "Chat on Telegram",
-        githubText: "GitHub Profile",
-      },
-      ru: {
-        badge: "Спутник Земли • Контакты и Сотрудничество",
-        title: "Прямая Связь & Партнерство",
-        subtitle:
-          "Связь с Азимжоном Камильджановым, Консультации и Онлайн VoIP Звонок",
-        content: `Ключевые инженерные компетенции:
-• Разработка автономных мульти-агентных систем и AI-оркестрации
-• Высоконагруженные распределенные микросервисы и серверная архитектура
-• Интерактивная 3D WebGL / Three.js графика и визуализации
-• DevSecOps, кластеры Docker и кибербезопасность
-
-Отправьте защищенное сообщение напрямую в Telegram бот, напишите на email или совершите экстренный онлайн VoIP звонок в Telegram на @CyberAgentNexus.`,
-        tags: [
-          "Telegram Direct",
-          "Telegram Bot",
-          "VoIP Звонок",
-          "Email",
-          "GitHub",
-          "Ташкент",
-        ],
-        actionText: "Написать в Telegram",
-        githubText: "Профиль GitHub",
-      },
+    ru: {
+      badge: "Спутник Земли • Контакты и Сотрудничество",
+      title: "Связаться",
+      subtitle: "Сообщение приходит прямо в мой Telegram-бот",
+      content:
+        "Я студент-разработчик. Пишу на Python и JavaScript голосовых AI-ассистентов, Telegram-ботов, веб-приложения и 3D-интерфейсы, изучаю кибербезопасность в School 21.\n\nОтправьте сообщение через форму ниже или напишите на почту или в Telegram.",
+      tags: ["Telegram", "Email", "GitHub", "Ташкент"],
+      actionText: "Написать в Telegram",
+      githubText: "Профиль GitHub",
     },
   },
 };

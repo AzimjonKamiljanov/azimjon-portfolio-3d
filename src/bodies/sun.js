@@ -1,5 +1,8 @@
 import * as THREE from "three";
 import profileData from "../data/profile.json";
+import projects from "../data/projects.json";
+
+const sunProfile = projects.find((project) => project.id === "sun");
 
 // Photosphere Shader (5772 K Blackbody, Eddington Limb Darkening, Chromosphere Rim, Differential Rotation)
 const sunVertexShader = `
@@ -256,21 +259,10 @@ export function initSun(scene, textureLoader, interactableObjects) {
   sun.userData = {
     id: "sun",
     isSun: true,
-    badge: "Markaziy Yulduz • Developer Profili",
-    title: `${profileData.name} (${profileData.title.uz})`,
-    subtitle: `${profileData.title.uz} • PDP University Talabasi`,
-    content: `${profileData.bio.uz}\n\nTa'lim:\n• PDP University — Sun'iy intellekt (AI) yo'nalishi (2-kurs talabasi)\n• School 21 Tashkent — Kiberxavfsizlik va tizimli dasturlash\n\nAsosiy Yo'nalishlar:\n• AI & Agentlar: Python, PyTorch, Whisper STT, Kokoro TTS, Gemini Flash, DeepSeek R1.\n• Frontend & 3D: Three.js / WebGL, GLSL Shaders, React, Vite, TypeScript.\n• Backend: Node.js, Express, FastAPI, PostgreSQL, Docker.\n• Tillar: O'zbek tili (Native), Ingliz tili (B1), Rus tili (A1).`,
-    tags: [
-      "Azimjon Kamiljanov",
-      "Three.js / WebGL",
-      "AI Agents",
-      "PyTorch",
-      "Docker",
-      "PDP University",
-      "School 21",
-    ],
+    // Text for this panel is resolved per language in data/content.js.
+    ...sunProfile.uz,
     actionUrl: profileData.links.telegramPersonal,
-    actionText: "Telegramda Bog'lanish",
+    actionText: "Telegramda yozish",
     githubUrl: profileData.links.github,
     githubText: "GitHub Profil",
     radius: 7.2,

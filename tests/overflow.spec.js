@@ -27,7 +27,7 @@ test.describe("Responsive Layout & Zero Overflow Across Viewports & Languages", 
         localStorage.setItem("solar_guide_dismissed", "true");
       });
 
-      await page.goto("http://127.0.0.1:8080/");
+      await page.goto("/");
       await page.waitForSelector("#canvas-container canvas", {
         timeout: CANVAS_TIMEOUT,
       });
@@ -117,7 +117,7 @@ test.describe("Responsive Layout & Zero Overflow Across Viewports & Languages", 
   }) => {
     for (const width of [320, 360]) {
       await page.setViewportSize({ width, height: 600 });
-      await page.goto("http://127.0.0.1:8080/");
+      await page.goto("/");
       const cardMetrics = await page.evaluate(() => {
         const card = document.querySelector(".preloader-card");
         if (!card) return null;
@@ -148,7 +148,7 @@ test.describe("Responsive Layout & Zero Overflow Across Viewports & Languages", 
       localStorage.setItem("solar_guide_dismissed", "true");
     });
 
-    await page.goto("http://127.0.0.1:8080/");
+    await page.goto("/");
     await page.waitForSelector("#canvas-container canvas", {
       timeout: CANVAS_TIMEOUT,
     });
@@ -279,7 +279,7 @@ test.describe("Responsive Layout & Zero Overflow Across Viewports & Languages", 
   test("True Astronomical Scale toggle functions correctly via window.__toggleTrueScale", async ({
     page,
   }) => {
-    await page.goto("http://127.0.0.1:8080/");
+    await page.goto("/");
     await page.waitForSelector("#canvas-container canvas", {
       timeout: CANVAS_TIMEOUT,
     });

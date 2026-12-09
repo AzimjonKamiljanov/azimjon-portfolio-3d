@@ -27,16 +27,23 @@ describe("Data Integrity & Fact Verification Tests", () => {
     ]);
   });
 
-  it("every project links to a repository under the owner's account", () => {
-    // Ten of the old entries were other people's open-source tools, listed in
-    // a portfolio. A link outside this account is the signal for that, so the
-    // check is on the URL rather than on a flag someone has to remember to set.
+  it("links public projects to the owner's account and private ones nowhere", () => {
+    // A link to a private repository is a 404 for every visitor, so a private
+    // entry carries no link at all. Any public link outside this account would
+    // mean someone else's work is being listed.
     projects.forEach((project) => {
-      expect(project.link, `${project.id} has no link`).toBeTruthy();
-      expect(
-        project.link.startsWith(OWNER),
-        `${project.id}: ${project.link}`,
-      ).toBe(true);
+      if (project.private) {
+        expect(project.link, `${project.id} is private`).toBeNull();
+      } else {
+        expect(project.link, `${project.id} has no link`).toBeTruthy();
+        expect(
+          project.link.startsWith(OWNER),
+          `${project.id}: ${project.link}`,
+        ).toBe(true);
+        ["uz", "en", "ru"].forEach((lang) => {
+          expect(project.linkText[lang]).toBeTruthy();
+        });
+      }
     });
   });
 

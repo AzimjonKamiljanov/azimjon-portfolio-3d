@@ -34,6 +34,9 @@ import { initHud } from "./ui/hud.js";
 import { initModals } from "./ui/modals.js";
 import { initCatalog } from "./ui/catalog.js";
 import { initTour } from "./ui/tour.js";
+import { initIntro } from "./ui/intro.js";
+import { initPlanetLabels } from "./ui/labels.js";
+import { localizeObject } from "./data/content.js";
 import { initGuide } from "./ui/guide.js";
 import { initTerminal } from "./ui/terminal.js";
 import { initSpotlightCards } from "./ui/effects.js";
@@ -544,13 +547,6 @@ function finishLoading() {
     controlHintsEl.classList.remove("hint-hidden");
     setTimeout(dismissControlHints, 4500);
   }
-
-  if (!guide.isDismissed()) {
-    setTimeout(() => {
-      if (window.__guideInteracted) return;
-      guide.showGuide();
-    }, 1200);
-  }
 }
 
 function startInitialDive() {
@@ -638,14 +634,35 @@ renderer.domElement.addEventListener(
 );
 
 // 11. Multi-language setup & callbacks
-initLanguageSwitcher();
+// Subscribe first: the switcher applies the saved or ?lang= language at once.
 onLanguageChange((lang) => {
   catalog.setLanguage(lang);
   tour.updateHud();
 });
+initLanguageSwitcher();
 
 // Spotlight cards
 initSpotlightCards();
+
+const planetLabels = initPlanetLabels({
+  camera,
+  items: planetMeshes.map(({ mesh }) => ({
+    id: mesh.userData.id,
+    mesh,
+    radius: mesh.userData.radius,
+  })),
+  getTitle: (id) => localizeObject({ id }, document.documentElement.lang).title,
+  onSelect: (id) => focusTargetById(id),
+});
+onLanguageChange(() => planetLabels.refreshText());
+
+initIntro({
+  onProjects: () => catalog.openCatalog(),
+  onContact: () => {
+    focusTargetById("moon");
+    if (!modals.isOpen()) modals.openInfoModal(moonMesh.userData);
+  },
+});
 
 // 12. Main Animation Loop with visibility pause
 let isPageVisible = true;
@@ -667,11 +684,15 @@ function animate() {
 
   // Update Celestial Bodies
   updateSun(elapsedTime, camera);
-  updatePlanets(elapsedTime, delta, currentOrbitSpeed);
+  // The camera flies to where a body was when it was picked, so the orbits
+  // hold while one is selected; otherwise it drifts out of the frame.
+  const orbitSpeed = raycasterController.hasTarget() ? 0 : currentOrbitSpeed;
+  updatePlanets(elapsedTime, delta, orbitSpeed);
   updateAsteroids(elapsedTime, delta, currentOrbitSpeed);
   updateStarfield(elapsedTime, delta);
 
   composer.render();
+  planetLabels.update();
 }
 
 // Start rendering

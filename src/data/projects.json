@@ -9,7 +9,11 @@
       "systems"
     ],
     "link": "https://github.com/AzimjonKamiljanov",
-    "linkText": "GitHub profili →",
+    "linkText": {
+      "uz": "GitHub profili →",
+      "en": "GitHub profile →",
+      "ru": "Профиль GitHub →"
+    },
     "uz": {
       "badge": "Markaziy yulduz • Profil",
       "title": "Azimjon Kamiljanov",
@@ -51,7 +55,8 @@
         "Docker",
         "Linux"
       ]
-    }
+    },
+    "private": false
   },
   {
     "id": "Mercury",
@@ -62,7 +67,11 @@
       "web"
     ],
     "link": "https://github.com/AzimjonKamiljanov/caretrack-clinic",
-    "linkText": "Repozitoriyani ochish →",
+    "linkText": {
+      "uz": "Repozitoriyani ochish →",
+      "en": "Open repository →",
+      "ru": "Открыть репозиторий →"
+    },
     "uz": {
       "badge": "1-sayyora • Veb-ilova",
       "title": "CareTrack Clinic",
@@ -104,7 +113,8 @@
         "express-session",
         "QR"
       ]
-    }
+    },
+    "private": false
   },
   {
     "id": "Venus",
@@ -115,7 +125,11 @@
       "ai"
     ],
     "link": "https://github.com/AzimjonKamiljanov/Jarvis-x",
-    "linkText": "Repozitoriyani ochish →",
+    "linkText": {
+      "uz": "Repozitoriyani ochish →",
+      "en": "Open repository →",
+      "ru": "Открыть репозиторий →"
+    },
     "uz": {
       "badge": "2-sayyora • AI yordamchi",
       "title": "Jarvis-X",
@@ -154,7 +168,8 @@
         "Offline",
         "EN / UZ"
       ]
-    }
+    },
+    "private": false
   },
   {
     "id": "Earth",
@@ -165,50 +180,54 @@
       "ai",
       "systems"
     ],
-    "link": "https://github.com/AzimjonKamiljanov/Cyber_Agent",
-    "linkText": "Repozitoriyani ochish →",
+    "link": null,
+    "linkText": null,
     "uz": {
       "badge": "3-sayyora • Ovozli AI agent",
       "title": "Cyber Agent",
       "subtitle": "O'zbek tilida gaplashadigan shaxsiy ovozli yordamchi",
-      "content": "Telefon va quloqchin orqali o'zbek tilida muloqot qiladigan, ish stantsiyasini nazorat ostidagi vositalar qatlami orqali boshqaradigan shaxsiy yordamchi.\n\nOvoz uchta rejimda ishlaydi: WebSocket orqali Gemini Live past kechikishli oqim; mahalliy faster-whisper + Gemini Flash + mahalliy TTS; va to'liq mahalliy rejim — faster-whisper + Ollama (qwen3:8b) + mahalliy TTS.\n\nBepul tariflar va mahalliy modellar hisobiga qo'shimcha xarajatsiz ishlaydi.",
+      "content": "Telefon va quloqchin orqali o'zbek tilida muloqot qiladigan, ish stantsiyasini nazorat ostidagi vositalar qatlami orqali boshqaradigan shaxsiy yordamchi.\n\nOvoz uchta rejimda ishlaydi: WebSocket orqali Gemini Live past kechikishli oqim; mahalliy faster-whisper + Gemini Flash + mahalliy TTS; va to'liq mahalliy rejim — faster-whisper + Ollama (qwen3:8b) + mahalliy TTS.\n\nBepul tariflar va mahalliy modellar hisobiga qo'shimcha xarajatsiz ishlaydi.\n\nRepozitoriya hozircha yopiq.",
       "tags": [
         "Gemini Live",
         "faster-whisper",
         "Ollama",
         "WebSocket",
         "Python",
-        "O'zbek tili"
+        "O'zbek tili",
+        "Yopiq repo"
       ]
     },
     "en": {
       "badge": "3rd planet • Voice AI agent",
       "title": "Cyber Agent",
       "subtitle": "A personal voice-first assistant that speaks Uzbek",
-      "content": "A personal assistant that converses in Uzbek through a phone and earbuds, and controls a workstation through a policy-controlled tool layer.\n\nVoice runs in three modes: low-latency Gemini Live streaming over WebSocket; local faster-whisper into Gemini Flash into local TTS; and a fully local mode of faster-whisper into Ollama (qwen3:8b) into local TTS.\n\nRuns at no extra cost by combining free tiers with local models.",
+      "content": "A personal assistant that converses in Uzbek through a phone and earbuds, and controls a workstation through a policy-controlled tool layer.\n\nVoice runs in three modes: low-latency Gemini Live streaming over WebSocket; local faster-whisper into Gemini Flash into local TTS; and a fully local mode of faster-whisper into Ollama (qwen3:8b) into local TTS.\n\nRuns at no extra cost by combining free tiers with local models.\n\nThe repository is private for now.",
       "tags": [
         "Gemini Live",
         "faster-whisper",
         "Ollama",
         "WebSocket",
         "Python",
-        "O'zbek tili"
+        "O'zbek tili",
+        "Private repo"
       ]
     },
     "ru": {
       "badge": "3-я планета • Голосовой AI-агент",
       "title": "Cyber Agent",
       "subtitle": "Персональный голосовой ассистент на узбекском языке",
-      "content": "Персональный ассистент, который общается на узбекском через телефон и наушники и управляет рабочей станцией через контролируемый слой инструментов.\n\nГолос работает в трёх режимах:низколатентный Gemini Live по WebSocket; локальный faster-whisper → Gemini Flash → локальный TTS; и полностью локальный режим faster-whisper → Ollama (qwen3:8b) → локальный TTS.\n\nРаботает без дополнительных затрат за счёт бесплатных тарифов и локальных моделей.",
+      "content": "Персональный ассистент, который общается на узбекском через телефон и наушники и управляет рабочей станцией через контролируемый слой инструментов.\n\nГолос работает в трёх режимах:низколатентный Gemini Live по WebSocket; локальный faster-whisper → Gemini Flash → локальный TTS; и полностью локальный режим faster-whisper → Ollama (qwen3:8b) → локальный TTS.\n\nРаботает без дополнительных затрат за счёт бесплатных тарифов и локальных моделей.\n\nРепозиторий пока закрыт.",
       "tags": [
         "Gemini Live",
         "faster-whisper",
         "Ollama",
         "WebSocket",
         "Python",
-        "O'zbek tili"
+        "O'zbek tili",
+        "Закрытый репозиторий"
       ]
-    }
+    },
+    "private": true
   },
   {
     "id": "Mars",
@@ -220,7 +239,11 @@
       "systems"
     ],
     "link": "https://github.com/AzimjonKamiljanov/mafia-bot",
-    "linkText": "Repozitoriyani ochish →",
+    "linkText": {
+      "uz": "Repozitoriyani ochish →",
+      "en": "Open repository →",
+      "ru": "Открыть репозиторий →"
+    },
     "uz": {
       "badge": "4-sayyora • Telegram bot",
       "title": "Detektiv (Mafia) bot",
@@ -259,7 +282,8 @@
         "Docker",
         "Async"
       ]
-    }
+    },
+    "private": false
   },
   {
     "id": "Jupiter",
@@ -270,7 +294,11 @@
       "ai"
     ],
     "link": "https://github.com/AzimjonKamiljanov/elite-ai-agent",
-    "linkText": "Repozitoriyani ochish →",
+    "linkText": {
+      "uz": "Repozitoriyani ochish →",
+      "en": "Open repository →",
+      "ru": "Открыть репозиторий →"
+    },
     "uz": {
       "badge": "5-sayyora • Avtonom agent",
       "title": "Elite AI Agent",
@@ -312,7 +340,8 @@
         "rich",
         "DuckDuckGo"
       ]
-    }
+    },
+    "private": false
   },
   {
     "id": "Saturn",
@@ -323,7 +352,11 @@
       "web"
     ],
     "link": "https://github.com/AzimjonKamiljanov/Cosmic_portifolio",
-    "linkText": "Repozitoriyani ochish →",
+    "linkText": {
+      "uz": "Repozitoriyani ochish →",
+      "en": "Open repository →",
+      "ru": "Открыть репозиторий →"
+    },
     "uz": {
       "badge": "6-sayyora • 3D veb",
       "title": "Cosmic Portfolio",
@@ -365,7 +398,8 @@
         "GSAP",
         "TypeScript"
       ]
-    }
+    },
+    "private": false
   },
   {
     "id": "Uranus",
@@ -377,7 +411,11 @@
       "ai"
     ],
     "link": "https://github.com/AzimjonKamiljanov/azimjon-portfolio-3d",
-    "linkText": "Repozitoriyani ochish →",
+    "linkText": {
+      "uz": "Repozitoriyani ochish →",
+      "en": "Open repository →",
+      "ru": "Открыть репозиторий →"
+    },
     "uz": {
       "badge": "7-sayyora • Shu sayt",
       "title": "3D Quyosh tizimi portfoliosi",
@@ -419,7 +457,8 @@
         "Cloudflare Workers",
         "Vite"
       ]
-    }
+    },
+    "private": false
   },
   {
     "id": "Neptune",
@@ -429,8 +468,8 @@
     "categories": [
       "systems"
     ],
-    "link": "https://github.com/AzimjonKamiljanov/Poco",
-    "linkText": "Repozitoriyani ochish →",
+    "link": null,
+    "linkText": null,
     "uz": {
       "badge": "8-sayyora • Mobil",
       "title": "Poco",
@@ -450,7 +489,7 @@
       "tags": [
         "Kotlin",
         "Android",
-        "Yopiq repo"
+        "Private repo"
       ]
     },
     "ru": {
@@ -461,9 +500,10 @@
       "tags": [
         "Kotlin",
         "Android",
-        "Yopiq repo"
+        "Закрытый репозиторий"
       ]
-    }
+    },
+    "private": true
   },
   {
     "id": "Pluto",
@@ -474,8 +514,8 @@
       "ai",
       "systems"
     ],
-    "link": "https://github.com/AzimjonKamiljanov/CyberAgent",
-    "linkText": "Repozitoriyani ochish →",
+    "link": null,
+    "linkText": null,
     "uz": {
       "badge": "Mitti sayyora • Yopiq ishlanma",
       "title": "CyberAgent",
@@ -497,7 +537,7 @@
         "Python",
         "Shell",
         "Docker",
-        "Yopiq repo"
+        "Private repo"
       ]
     },
     "ru": {
@@ -509,8 +549,9 @@
         "Python",
         "Shell",
         "Docker",
-        "Yopiq repo"
+        "Закрытый репозиторий"
       ]
-    }
+    },
+    "private": true
   }
 ]

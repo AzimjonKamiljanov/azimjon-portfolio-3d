@@ -68,9 +68,7 @@ describe("Production Distribution (dist/) Integrity Tests", () => {
     expect(files.some((f) => f.endsWith(".js"))).toBe(true);
 
     expect(
-      fs.existsSync(
-        path.join(distPath, "assets/Azimjon_Kamiljanov_Resume.pdf"),
-      ),
+      fs.existsSync(path.join(distPath, "assets/Azimjon_Kamiljanov_CV.pdf")),
     ).toBe(true);
     expect(fs.existsSync(path.join(distPath, "assets/space_ambient.mp3"))).toBe(
       true,

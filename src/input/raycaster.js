@@ -2,6 +2,9 @@ import * as THREE from "three";
 import { animateCamera } from "./controls.js";
 import { playUiClick } from "../audio/soundscape.js";
 
+/** Where a focused body sits, as a fraction of the half-width from centre. */
+const PANEL_CLEARANCE = 0.4;
+
 export function initRaycaster(
   camera,
   controls,
@@ -142,7 +145,9 @@ export function initRaycaster(
       finalCamPos = targetWorldPos.clone().add(new THREE.Vector3(0, 4, 22));
     } else {
       const inward = dir.clone().negate();
-      const tangent = new THREE.Vector3(-dir.z, 0, dir.x).normalize();
+      // This side of the orbit keeps the Sun to the right, so its glare is not
+      // behind the panel's text.
+      const tangent = new THREE.Vector3(dir.z, 0, -dir.x).normalize();
       const camDir = inward
         .clone()
         .multiplyScalar(0.42)
@@ -155,10 +160,18 @@ export function initRaycaster(
     }
 
     if (!isMobile) {
-      const tangent = new THREE.Vector3(-dir.z, 0, dir.x).normalize();
-      const sideOffset = camOffsetDist * 0.28;
-      finalCamPos.add(tangent.clone().multiplyScalar(sideOffset));
-      finalTargetPos.add(tangent.clone().multiplyScalar(sideOffset));
+      // The panel covers the left of the screen. Move the view along the
+      // camera's own right axis so the body lands in the middle of the rest.
+      const view = finalTargetPos.clone().sub(finalCamPos);
+      const distance = view.length();
+      const right = view.normalize().cross(camera.up).normalize();
+      const halfWidth =
+        distance *
+        Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2) *
+        camera.aspect;
+      const shift = right.multiplyScalar(-halfWidth * PANEL_CLEARANCE);
+      finalCamPos.add(shift);
+      finalTargetPos.add(shift);
     } else {
       const verticalLift = object.userData.isSun
         ? 4.2
@@ -198,6 +211,7 @@ export function initRaycaster(
     focusOnObject,
     raycastAt,
     getCurrentTarget: () => currentTarget,
+    hasTarget: () => currentTarget !== null,
     clearTarget: () => {
       currentTarget = null;
     },

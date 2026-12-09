@@ -1,4 +1,5 @@
 import { translations } from "./translations.js";
+import { LOCALE_META, META_FIELDS, pageUrl } from "./seo.js";
 
 let currentLang = "uz";
 const listeners = new Set();
@@ -19,6 +20,27 @@ export function onLanguageChange(fn) {
   return () => listeners.delete(fn);
 }
 
+function applyPageMeta(lang) {
+  const values = { ...LOCALE_META[lang], url: pageUrl(lang) };
+  document.title = values.title;
+  document
+    .querySelector('link[rel="canonical"]')
+    ?.setAttribute("href", values.url);
+  for (const [attr, name, field] of META_FIELDS) {
+    document
+      .querySelector(`meta[${attr}="${name}"]`)
+      ?.setAttribute("content", values[field]);
+  }
+}
+
+/** Keeps the address bar shareable, and a reload in the chosen language. */
+function syncLangParam(lang) {
+  const url = new URL(window.location.href);
+  if (lang === "uz") url.searchParams.delete("lang");
+  else url.searchParams.set("lang", lang);
+  window.history.replaceState(window.history.state, "", url);
+}
+
 export function setLanguage(requestedLang) {
   const lang = translations.ui[requestedLang] ? requestedLang : "uz";
   currentLang = lang;
@@ -28,6 +50,7 @@ export function setLanguage(requestedLang) {
     // localStorage unavailable
   }
   document.documentElement.lang = lang;
+  applyPageMeta(lang);
 
   // 1. Language switcher buttons active state
   document.querySelectorAll(".lang-btn").forEach((btn) => {
@@ -87,6 +110,22 @@ export function setLanguage(requestedLang) {
 
   const preloaderStatusEl = document.getElementById("preloader-status");
   if (preloaderStatusEl) preloaderStatusEl.innerText = uiTexts.preloaderStatus;
+
+  const intro = uiTexts.intro;
+  const introTexts = {
+    "intro-role": intro.role,
+    "intro-lead": intro.lead,
+    "intro-projects-btn": intro.projects,
+    "intro-cv-link": intro.cv,
+    "intro-contact-btn": intro.contact,
+  };
+  for (const [id, text] of Object.entries(introTexts)) {
+    const element = document.getElementById(id);
+    if (element) element.textContent = text;
+  }
+  document
+    .getElementById("intro-close-btn")
+    ?.setAttribute("aria-label", intro.close);
 
   // Bottom Navigation Labels
   const navMap = {
@@ -248,9 +287,13 @@ export function initLanguageSwitcher() {
     btn.addEventListener("click", (e) => {
       e.stopPropagation();
       const lang = btn.getAttribute("data-lang");
-      if (lang) setLanguage(lang);
+      if (!lang) return;
+      setLanguage(lang);
+      syncLangParam(lang);
     });
   });
 
-  setLanguage(saved);
+  // An explicit ?lang= wins over the remembered choice.
+  const requested = new URLSearchParams(window.location.search).get("lang");
+  setLanguage(Object.hasOwn(LOCALE_META, requested) ? requested : saved);
 }

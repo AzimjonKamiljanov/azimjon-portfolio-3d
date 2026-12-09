@@ -31,7 +31,7 @@ test.describe("Renderer pixel budget", () => {
   test.use({ viewport: { width: 1600, height: 900 }, deviceScaleFactor: 2 });
 
   test("stays within budget on load at DPR 2", async ({ page }) => {
-    await page.goto("http://127.0.0.1:8080/");
+    await page.goto("/");
     await page.waitForSelector("#canvas-container canvas", {
       timeout: CANVAS_TIMEOUT,
     });
@@ -42,7 +42,7 @@ test.describe("Renderer pixel budget", () => {
   });
 
   test("stays within budget after a resize", async ({ page }) => {
-    await page.goto("http://127.0.0.1:8080/");
+    await page.goto("/");
     await page.waitForSelector("#canvas-container canvas", {
       timeout: CANVAS_TIMEOUT,
     });
@@ -73,7 +73,7 @@ test.describe("Renderer pixel budget", () => {
   test("still fills the viewport in CSS pixels", async ({ page }) => {
     // Lowering the drawing buffer must not shrink the visible canvas: the
     // scene has to keep covering the window, just at fewer samples.
-    await page.goto("http://127.0.0.1:8080/");
+    await page.goto("/");
     await page.waitForSelector("#canvas-container canvas", {
       timeout: CANVAS_TIMEOUT,
     });
@@ -98,7 +98,7 @@ test.describe("Renderer pixel budget at DPR 1", () => {
   test("does not downscale a viewport that already fits", async ({ page }) => {
     // The budget is a ceiling, not a target: where the old rule was already
     // fine, nothing should change.
-    await page.goto("http://127.0.0.1:8080/");
+    await page.goto("/");
     await page.waitForSelector("#canvas-container canvas", {
       timeout: CANVAS_TIMEOUT,
     });

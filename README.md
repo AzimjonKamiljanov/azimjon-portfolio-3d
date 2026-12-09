@@ -17,7 +17,7 @@ An interactive, high-performance 3D WebGL Solar System portfolio showcasing AI e
 ## ✨ Key Features
 
 - **☀️ Photorealistic Convective Sun:** NASA SDO AIA photosphere, 3D simplex domain-warped procedural boiling lava core, dynamic solar prominence arches, and soft coronal streamers.
-- **🪐 All 9 Concentric Planetary Portals:** Mercury, Venus, Earth + Moon, Mars, Jupiter, Saturn (with rings), Uranus (with rings at 97.8° axial tilt), Neptune, and Pluto orbiting collision-free with authentic Keplerian mechanics.
+- **🪐 Eight Planets and Pluto, One Project Each:** Mercury, Venus, Earth + Moon, Mars, Jupiter, Saturn (with rings), Uranus (with rings at 97.8° axial tilt), Neptune, and Pluto orbiting collision-free with authentic Keplerian mechanics.
 - **🛸 1,450+ Instanced Asteroid Belt:** Procedurally distributed rocky asteroid ring between Mars and Jupiter rendered via Three.js `InstancedMesh` at a locked 60 FPS.
 - **🤖 Computer Vision Hand Control:** Self-hosted Google MediaPipe Hands, lazy-loaded on demand behind an explicit privacy consent modal. The webcam is a complete input device, not a demo of a few poses — eleven gestures cover open, navigate, select, scroll and close, so nothing requires falling back to a mouse:
 
@@ -40,18 +40,18 @@ An interactive, high-performance 3D WebGL Solar System portfolio showcasing AI e
   time, deadzone and mirroring are adjustable in the HUD and remembered per
   visitor — fixed thresholds cannot suit every webcam, room and arm reach.
 
-- **🎬 Cinematic Autopilot Tour Mode:** Smooth Bézier camera transitions guiding visitors sequentially through the Sun, all 9 planets, and lunar satellite with floating telemetry HUD and playback controls.
+- **🎬 Cinematic Autopilot Tour Mode:** Smooth Bézier camera transitions guiding visitors sequentially through the Sun, the eight planets, Pluto and the Moon with floating telemetry HUD and playback controls.
 - **💬 Direct Contact Terminal (The Moon):** In-scene cyber terminal that transmits messages to a Telegram bot, protected by a honeypot, a Cloudflare edge rate limiter, and — when configured — a Cloudflare Turnstile challenge. The challenge is driven entirely at runtime from `GET /api/config`, so the widget and the Worker's verification can never disagree about whether it is active.
 - **📄 Clean PDF Resume / CV Download:** Instant high-resolution resume access directly from the header and Sun modal without browser print headers or footers.
 - **🌐 Trilingual Engine:** Full live language switching across Uzbek (UZ), English (EN), and Russian (RU) with 100% state retention.
 - **📱 Responsive & Liquid Glass UI:** Frosted glass HUD docks, 0px horizontal overflow across all viewports from 375px mobile screens to 4K displays.
-- **🔍 SEO & Prerendered Catalog:** Pre-rendered semantic HTML fallback for search engines and screen readers; instant debounced search across all 28 catalog items.
+- **🔍 SEO & Prerendered Catalog:** Pre-rendered semantic HTML fallback for search engines and screen readers; debounced search across the 10 catalogue entries. `?lang=en` and `?lang=ru` are served with their own title, description and canonical URL.
 
 ---
 
 ## 🛠️ Technology Stack
 
-- **Frontend & 3D:** [Three.js](https://threejs.org/) (r186), WebGL, Custom GLSL Shaders, EffectComposer, UnrealBloomPass, [GSAP](https://greensock.com/gsap/).
+- **Frontend & 3D:** [Three.js](https://threejs.org/) (r187), WebGL, Custom GLSL Shaders, EffectComposer, UnrealBloomPass, [GSAP](https://greensock.com/gsap/).
 - **Build System:** [Vite 6](https://vitejs.dev/) with vanilla ES modules, code splitting, and tree shaking.
 - **Deployment & Serverless:** [Cloudflare Workers](https://workers.cloudflare.com/) (`worker.js`) serving static assets from `./dist` with strict security headers.
 - **Typography:** Self-hosted [`@fontsource`](https://fontsource.org/) (Inter, Plus Jakarta Sans, JetBrains Mono).
@@ -72,7 +72,7 @@ An interactive, high-performance 3D WebGL Solar System portfolio showcasing AI e
 ├── scripts/                 # Offline build utilities (texture generators, resume PDF, prerender)
 ├── src/
 │   ├── audio/               # Web Audio API procedural soundscape
-│   ├── bodies/              # 3D bodies: Sun, 9 planets, asteroid belt, stars, cosmic objects
+│   ├── bodies/              # 3D bodies: Sun, planets, asteroid belt, stars, cosmic objects
 │   ├── data/                # Single source of truth: profile.json, projects.json
 │   ├── i18n/                # Trilingual dictionary and dynamic language switcher
 │   ├── input/               # OrbitControls, camera Bézier transitions, raycaster, gestures
@@ -136,11 +136,19 @@ npm run preview
 ### Automated Testing & Linting
 
 ```bash
-# Unit and dist-integrity tests (Vitest) - 67 tests
+# Unit and dist-integrity tests (Vitest)
 npm test
 
 # Browser E2E acceptance tests (Playwright)
 npm run test:e2e
+
+# If port 8080 is taken: PW_PORT=8173 npm run test:e2e:functional
+
+# Regenerate the text version in index.html after editing the data files
+npm run prerender
+
+# Rebuild the resume PDF from the same data
+npm run resume
 
 # Functional E2E only, skipping the machine-specific visual baselines
 npm run test:e2e:functional
@@ -284,7 +292,7 @@ missing or partial:
 
 ## 📊 Measured Performance
 
-Tested on Google Chrome (Linux x86_64) via Chrome DevTools Protocol & Lighthouse v12:
+Measured on 2026-11-23 (Google Chrome, Linux x86_64, Chrome DevTools Protocol & Lighthouse v12), before the intro card and planet labels were added:
 
 - **Frame Rate:** 60.00 FPS (16.67 ms average frame time), 0 console errors
 

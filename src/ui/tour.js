@@ -1,4 +1,6 @@
 import { playUiClick } from "../audio/soundscape.js";
+import { getLanguage } from "../i18n/i18n.js";
+import { localizeObject } from "../data/content.js";
 
 const tourStops = [
   { id: "sun" },
@@ -73,13 +75,12 @@ export function initTour({
     const planetName = stopTrans.name || stop.id;
     const targetObj =
       typeof getObjectById === "function" ? getObjectById(stop.id) : null;
-    const objTitle = targetObj?.userData?.title || stopTrans.role || "";
+    const view = localizeObject(targetObj?.userData, getLanguage());
+    const objTitle = view?.title || "";
 
     if (tourTitleText)
       tourTitleText.innerText = `${planetName} • ${objTitle.split("•")[0].trim()}`;
-    if (tourRoleText)
-      tourRoleText.innerText =
-        stopTrans.role || targetObj?.userData?.subtitle || "";
+    if (tourRoleText) tourRoleText.innerText = view?.subtitle || "";
 
     if (tourPrevLabel) tourPrevLabel.innerText = tourUi.prev || "Oldingi";
     if (tourNextLabel) tourNextLabel.innerText = tourUi.next || "Keyingi";

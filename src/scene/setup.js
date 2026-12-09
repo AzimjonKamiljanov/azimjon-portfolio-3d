@@ -131,8 +131,9 @@ export function initScene() {
   const sky = bakeStarfieldSky(renderer);
   scene.background = sky.texture;
 
-  // Lighting: deep space ambient <= 0.01 (0.008) for photographic contrast, physically calibrated Sun PointLight
-  const ambientLight = new THREE.AmbientLight(0x020306, 0.008);
+  // Lighting: the Sun does the shading. The ambient term is higher than
+  // photographic so that night sides stay readable as planets.
+  const ambientLight = new THREE.AmbientLight(0x8ea0c0, 0.22);
   scene.add(ambientLight);
 
   const sunLight = new THREE.PointLight(0xfffaed, 2800, 0, 2.0);

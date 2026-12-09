@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { createAtmosphereGlow } from "../scene/setup.js";
 import projectsData from "../data/projects.json";
+import { translations } from "../i18n/translations.js";
 
 // Helper for radial ring geometry mapping
 function createRadialRingGeometry(
@@ -240,7 +241,7 @@ export function initPlanets(scene, textureLoader, interactableObjects) {
   let moonMesh = null;
   let moonGroup = null;
 
-  planetsConfig.forEach((cfg) => {
+  planetsConfig.forEach((cfg, index) => {
     // Find metadata from projects.json
     const meta = projectsData.find((p) => p.id === cfg.id) || {};
     const uzMeta = meta.uz || {};
@@ -271,6 +272,8 @@ export function initPlanets(scene, textureLoader, interactableObjects) {
 
     // 2. Planet container group for orbital rotation
     const orbitGroup = new THREE.Group();
+    // Golden-angle steps keep neighbouring orbits far apart.
+    orbitGroup.rotation.y = index * 2.39996;
     scene.add(orbitGroup);
 
     // 3. Planet sphere geometry & material
@@ -392,21 +395,9 @@ export function initPlanets(scene, textureLoader, interactableObjects) {
       moonMesh.userData = {
         id: "moon",
         isMoon: true,
-        badge: "Oy Bazasidagi Sun'iy Intellekt Terminali",
-        title: "Moon Direct AI & Telegram Terminal",
-        subtitle: "Telegram va AI Kognitiv Serveri Bilan Jonli Muloqot",
-        content: `Oy stansiyasidagi avtonom terminal orqali Azimjon Kamiljanovga to'g'ridan-to'g'ri xabar yuborish imkoniyati.
-Xabarlar Cloudflare Worker orqali qattiq tekshiruvdan o'tib, Telegram botiga real vaqtda yetkaziladi.`,
-        tags: [
-          "Direct Terminal",
-          "Telegram API",
-          "Cloudflare Workers",
-          "Instant Connect",
-        ],
+        ...translations.moon.uz,
         actionUrl: "https://t.me/CyberAgentNexus",
-        actionText: "Telegram Terminal",
         githubUrl: "https://github.com/AzimjonKamiljanov",
-        githubText: "GitHub Profil",
         radius: 0.38,
       };
       interactableObjects.push(moonMesh);
@@ -466,9 +457,9 @@ Xabarlar Cloudflare Worker orqali qattiq tekshiruvdan o'tib, Telegram botiga rea
       content: uzMeta.content || "",
       tags: uzMeta.tags || [],
       actionUrl: meta.link || null,
-      actionText: meta.link ? meta.linkText : null,
+      actionText: meta.link ? meta.linkText.uz : null,
       githubUrl: meta.link || null,
-      githubText: meta.link ? meta.linkText : null,
+      githubText: meta.link ? meta.linkText.uz : null,
       radius: cfg.radius,
       distance: cfg.distance,
       orbitGroup,

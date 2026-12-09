@@ -15,6 +15,8 @@
   },
   "scripts": {
     "dev": "vite",
+    "resume": "node scripts/generate_resume_pdf.mjs",
+    "prerender": "node scripts/prerender_catalog.mjs",
     "build": "vite build && node scripts/stamp-sitemap.mjs",
     "preview": "vite preview",
     "deploy": "npm run verify && wrangler deploy",

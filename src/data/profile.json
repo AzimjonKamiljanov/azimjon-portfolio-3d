@@ -7,14 +7,14 @@
     "ru": "AI & Full-Stack Разработчик (Студент)"
   },
   "tagline": {
-    "uz": "Sun'iy intellekt agentlari, 3D WebGL va taqsimlangan tizimlar",
-    "en": "Autonomous AI Agents, 3D WebGL & Distributed Systems",
-    "ru": "Автономные AI-агенты, 3D WebGL и распределенные системы"
+    "uz": "Ovozli AI yordamchilari, Telegram botlari va 3D veb",
+    "en": "Voice AI assistants, Telegram bots and 3D web",
+    "ru": "Голосовые AI-ассистенты, Telegram-боты и 3D-веб"
   },
   "bio": {
-    "uz": "Assalomu alaykum! Men Azimjon Kamiljanov — PDP Universiteti 2-kurs talabasi (AI yo'nalishi) va School 21 Tashkent kiberxavfsizlik ishtirokchisi. Sun'iy intellekt agentlari, real vaqtli WebRTC/VoIP tizimlari hamda 3D WebGL interfeyslarini yaratishga qiziqaman.",
-    "en": "Hello! I am Azimjon Kamiljanov — a 2nd-year AI student at PDP University and a cybersecurity learner at School 21 Tashkent. I build autonomous AI agents, real-time WebRTC/VoIP pipelines, and interactive 3D WebGL interfaces.",
-    "ru": "Здравствуйте! Я Азимжон Камильджанов — студент 2-го курса PDP University (направление AI) и участник Школы 21 в Ташкенте (кибербезопасность). Занимаюсь разработкой AI-агентов, WebRTC/VoIP систем и 3D WebGL интерфейсов."
+    "uz": "Assalomu alaykum! Men Azimjon Kamiljanov — PDP Universiteti 2-kurs talabasi (AI yo'nalishi) va School 21 Tashkent ishtirokchisi (kiberxavfsizlik). Asosan Python va JavaScript bilan ishlayman: ovozli AI yordamchilari, Telegram botlari, veb-ilovalar va 3D interfeyslar.",
+    "en": "Hello! I am Azimjon Kamiljanov — a 2nd-year AI student at PDP University and a cybersecurity learner at School 21 Tashkent. I work mostly in Python and JavaScript: voice AI assistants, Telegram bots, web apps and 3D interfaces.",
+    "ru": "Здравствуйте! Я Азимжон Камильджанов — студент 2-го курса PDP University (направление AI) и участник School 21 в Ташкенте (кибербезопасность). Работаю в основном на Python и JavaScript: голосовые AI-ассистенты, Telegram-боты, веб-приложения и 3D-интерфейсы."
   },
   "location": "Tashkent, Uzbekistan",
   "links": {

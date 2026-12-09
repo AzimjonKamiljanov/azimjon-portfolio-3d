@@ -23,7 +23,7 @@ test.describe("3D Solar Developer Portfolio E2E Acceptance Tests", () => {
     const errors = [];
     page.on("pageerror", (err) => errors.push(err.message));
 
-    await page.goto("http://127.0.0.1:8080/");
+    await page.goto("/");
     await page.waitForSelector("#canvas-container canvas", {
       timeout: CANVAS_TIMEOUT,
     });
@@ -41,7 +41,7 @@ test.describe("3D Solar Developer Portfolio E2E Acceptance Tests", () => {
   test("2. Language switcher dynamically updates document lang and localized UI text", async ({
     page,
   }) => {
-    await page.goto("http://127.0.0.1:8080/");
+    await page.goto("/");
 
     // Default UZ
     await expect(page.locator("html")).toHaveAttribute("lang", "uz");
@@ -61,7 +61,7 @@ test.describe("3D Solar Developer Portfolio E2E Acceptance Tests", () => {
   test("3. Catalog modal opens, performs live debounced search, and handles categories", async ({
     page,
   }) => {
-    await page.goto("http://127.0.0.1:8080/");
+    await page.goto("/");
 
     // Click Catalog button
     await page.click("#catalog-btn");
@@ -112,7 +112,7 @@ test.describe("3D Solar Developer Portfolio E2E Acceptance Tests", () => {
   test("4. Cinematic Autopilot Tour starts, updates HUD telemetry, and can be exited", async ({
     page,
   }) => {
-    await page.goto("http://127.0.0.1:8080/");
+    await page.goto("/");
 
     const tourBtn = page.locator("#tour-toggle-btn");
     await tourBtn.click();
@@ -134,7 +134,7 @@ test.describe("3D Solar Developer Portfolio E2E Acceptance Tests", () => {
   test("5. Moon contact terminal validates inputs, honeypot, and submits safely", async ({
     page,
   }) => {
-    await page.goto("http://127.0.0.1:8080/");
+    await page.goto("/");
     await page.waitForSelector("#canvas-container canvas", {
       timeout: CANVAS_TIMEOUT,
     });
@@ -190,7 +190,7 @@ test.describe("3D Solar Developer Portfolio E2E Acceptance Tests", () => {
   }) => {
     // Mobile iPhone SE viewport
     await page.setViewportSize({ width: 375, height: 667 });
-    await page.goto("http://127.0.0.1:8080/");
+    await page.goto("/");
     await page.waitForSelector("#canvas-container canvas", {
       timeout: CANVAS_TIMEOUT,
     });
@@ -217,7 +217,7 @@ test.describe("3D Solar Developer Portfolio E2E Acceptance Tests", () => {
   test("7. Accessibility: Skip link is present and keyboard focusable", async ({
     page,
   }) => {
-    await page.goto("http://127.0.0.1:8080/");
+    await page.goto("/");
 
     const skipLink = page.locator("a.skip-link");
     await expect(skipLink).toBeAttached();
@@ -230,7 +230,7 @@ test.describe("3D Solar Developer Portfolio E2E Acceptance Tests", () => {
   test("8. Accessibility: Axe accessibility scan has zero critical violations", async ({
     page,
   }) => {
-    await page.goto("http://127.0.0.1:8080/");
+    await page.goto("/");
     await page.waitForSelector("#canvas-container canvas", {
       timeout: CANVAS_TIMEOUT,
     });

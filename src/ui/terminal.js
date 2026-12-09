@@ -162,7 +162,7 @@ export function renderMoonTerminal(currentLang = "uz", overrideTexts = null) {
                     <a href="https://t.me/CyberAgentNexus" target="_blank" rel="noopener noreferrer" class="channel-btn channel-voip">
                         <span class="ch-info">
                             <span class="ch-name">${termTexts.voipCallTitle || "Favqulodda Qo'ng'iroq"}</span>
-                            <span class="ch-val">@CyberAgentNexus (AI & VoIP)</span>
+                            <span class="ch-val">@CyberAgentNexus</span>
                         </span>
                     </a>
                 </div>

@@ -188,7 +188,7 @@ export function initCatalog({ onSelectTarget }) {
         .join("");
       const privateLabel = PRIVATE_LABELS[lang] || PRIVATE_LABELS.uz;
       const linkHtml = proj.link
-        ? `<a href="${proj.link}" target="_blank" rel="noopener noreferrer" class="card-link" onclick="event.stopPropagation();">${proj.linkText || "GitHub Repo →"}</a>`
+        ? `<a href="${proj.link}" target="_blank" rel="noopener noreferrer" class="card-link" onclick="event.stopPropagation();">${proj.linkText?.[lang] || "GitHub Repo →"}</a>`
         : `<span class="card-link card-link-private">${privateLabel}</span>`;
 
       return `
@@ -201,7 +201,7 @@ export function initCatalog({ onSelectTarget }) {
                         </div>
                     </div>
                     ${authorNotice}
-                    <p>${tr.subtitle || tr.content.slice(0, 140)}...</p>
+                    <p>${tr.subtitle || `${tr.content.slice(0, 140)}...`}</p>
                     <div class="card-tags">
                         ${tagsHtml}
                     </div>

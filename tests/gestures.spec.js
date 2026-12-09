@@ -121,7 +121,7 @@ test.describe("AI Vision Hand Gesture Control Acceptance Tests", () => {
   test("1. Consent modal shows on initial activation, deny closes modal, allow grants permission", async ({
     page,
   }) => {
-    await page.goto("http://127.0.0.1:8080/");
+    await page.goto("/");
     await page.waitForSelector("#canvas-container canvas", {
       timeout: CANVAS_TIMEOUT,
     });
@@ -160,7 +160,7 @@ test.describe("AI Vision Hand Gesture Control Acceptance Tests", () => {
   test("2. Injected Pointing gesture activates reticle and tracks coordinates", async ({
     page,
   }) => {
-    await page.goto("http://127.0.0.1:8080/");
+    await page.goto("/");
     await page.waitForSelector("#canvas-container canvas", {
       timeout: CANVAS_TIMEOUT,
     });
@@ -200,7 +200,7 @@ test.describe("AI Vision Hand Gesture Control Acceptance Tests", () => {
   });
 
   test("3. Injected Fist gesture toggles time freeze", async ({ page }) => {
-    await page.goto("http://127.0.0.1:8080/");
+    await page.goto("/");
     await page.waitForSelector("#canvas-container canvas", {
       timeout: CANVAS_TIMEOUT,
     });
@@ -228,7 +228,7 @@ test.describe("AI Vision Hand Gesture Control Acceptance Tests", () => {
   test("4. Injected Victory gesture triggers autopilot tour mode", async ({
     page,
   }) => {
-    await page.goto("http://127.0.0.1:8080/");
+    await page.goto("/");
     await page.waitForSelector("#canvas-container canvas", {
       timeout: CANVAS_TIMEOUT,
     });
@@ -257,7 +257,7 @@ test.describe("AI Vision Hand Gesture Control Acceptance Tests", () => {
   test("5. Point at the Sun -> Pinch -> Sun modal opens smoothly (C5 E2E)", async ({
     page,
   }) => {
-    await page.goto("http://127.0.0.1:8080/");
+    await page.goto("/");
     await page.waitForSelector("#canvas-container canvas", {
       timeout: CANVAS_TIMEOUT,
     });
@@ -325,7 +325,7 @@ test.describe("AI Vision Hand Gesture Control Acceptance Tests", () => {
   test("6. Injected Thumbs-up gesture toggles speed boost and updates HUD indicator", async ({
     page,
   }) => {
-    await page.goto("http://127.0.0.1:8080/");
+    await page.goto("/");
     await page.waitForSelector("#canvas-container canvas", {
       timeout: CANVAS_TIMEOUT,
     });
@@ -361,7 +361,7 @@ test.describe("AI Vision Hand Gesture Control Acceptance Tests", () => {
   test("7. Injected OK sign gesture toggles the projects catalog modal", async ({
     page,
   }) => {
-    await page.goto("http://127.0.0.1:8080/");
+    await page.goto("/");
     await page.waitForSelector("#canvas-container canvas", {
       timeout: CANVAS_TIMEOUT,
     });
@@ -398,7 +398,7 @@ test.describe("AI Vision Hand Gesture Control Acceptance Tests", () => {
   test("8. Injected Shaka gesture opens the moon contact terminal", async ({
     page,
   }) => {
-    await page.goto("http://127.0.0.1:8080/");
+    await page.goto("/");
     await page.waitForSelector("#canvas-container canvas", {
       timeout: CANVAS_TIMEOUT,
     });
@@ -432,7 +432,7 @@ test.describe("AI Vision Hand Gesture Control Acceptance Tests", () => {
   });
 
   test("9. Injected Rock-on gesture toggles true scale", async ({ page }) => {
-    await page.goto("http://127.0.0.1:8080/");
+    await page.goto("/");
     await page.waitForSelector("#canvas-container canvas", {
       timeout: CANVAS_TIMEOUT,
     });

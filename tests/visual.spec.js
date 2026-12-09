@@ -14,7 +14,7 @@ test.describe("Photorealistic Deep-Space Visual Regression & Luminance Verificat
   test("1. Deep space background sky patch sRGB is strictly < 8/255", async ({
     page,
   }) => {
-    await page.goto("http://127.0.0.1:8080/");
+    await page.goto("/");
     await page.waitForSelector("#canvas-container canvas", {
       timeout: CANVAS_TIMEOUT,
     });
@@ -54,7 +54,7 @@ test.describe("Photorealistic Deep-Space Visual Regression & Luminance Verificat
   test("2. Sun core photosphere produces high luminance (> 200/255)", async ({
     page,
   }) => {
-    await page.goto("http://127.0.0.1:8080/");
+    await page.goto("/");
     await page.waitForSelector("#canvas-container canvas", {
       timeout: CANVAS_TIMEOUT,
     });
@@ -103,7 +103,7 @@ test.describe("Photorealistic Deep-Space Visual Regression & Luminance Verificat
   test("3. Captures screenshots for visual documentation (Overview, Sun, Earth, Saturn)", async ({
     page,
   }) => {
-    await page.goto("http://127.0.0.1:8080/");
+    await page.goto("/");
     await page.waitForSelector("#canvas-container canvas", {
       timeout: CANVAS_TIMEOUT,
     });

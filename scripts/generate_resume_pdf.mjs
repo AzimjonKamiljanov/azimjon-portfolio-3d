@@ -1,308 +1,147 @@
-import { spawn } from "child_process";
-import fs from "fs";
-import path from "path";
+/**
+ * Builds the resume from the same data the site shows, so the two cannot
+ * disagree. Every skill and bullet below has to be visible in a repository or
+ * on the site itself.
+ *
+ * Run: npm run resume   (needs an installed Google Chrome)
+ */
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { chromium } from "@playwright/test";
 
-const resumeHtml = `<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<title>Azimjon Kamiljanov - AI & Full-Stack Developer Resume</title>
-<style>
-    @page {
-        size: A4;
-        margin: 10mm 14mm 10mm 14mm;
-    }
-    * {
-        box-sizing: border-box;
-        margin: 0;
-        padding: 0;
-    }
-    body {
-        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-        color: #0f172a;
-        background: #ffffff;
-        font-size: 9.5pt;
-        line-height: 1.38;
-    }
-    .header {
-        border-bottom: 2px solid #0f172a;
-        padding-bottom: 6px;
-        margin-bottom: 8px;
-        display: flex;
-        justify-content: space-between;
-        align-items: flex-end;
-    }
-    .name-title h1 {
-        font-size: 20pt;
-        font-weight: 800;
-        color: #0f172a;
-        letter-spacing: -0.5px;
-    }
-    .name-title h2 {
-        font-size: 11pt;
-        font-weight: 600;
-        color: #0284c7;
-        margin-top: 1px;
-    }
-    .contact-info {
-        text-align: right;
-        font-size: 8.5pt;
-        color: #334155;
-        line-height: 1.4;
-    }
-    .contact-info a {
-        color: #0284c7;
-        text-decoration: none;
-    }
-    .section {
-        margin-bottom: 8px;
-    }
-    .section-title {
-        font-size: 10pt;
-        font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: 0.6px;
-        color: #0f172a;
-        border-bottom: 1px solid #cbd5e1;
-        padding-bottom: 2px;
-        margin-bottom: 4px;
-    }
-    .summary-text {
-        font-size: 9pt;
-        color: #334155;
-        text-align: justify;
-    }
-    .education-item {
-        display: flex;
-        justify-content: space-between;
-        font-size: 8.8pt;
-        margin-bottom: 3px;
-    }
-    .education-school {
-        font-weight: 700;
-        color: #0f172a;
-    }
-    .education-degree {
-        color: #334155;
-    }
-    .education-date {
-        color: #64748b;
-        font-size: 8.3pt;
-        font-family: monospace;
-    }
-    .skills-grid {
-        display: grid;
-        grid-template-columns: 130px 1fr;
-        row-gap: 2px;
-        font-size: 8.6pt;
-    }
-    .skill-cat {
-        font-weight: 700;
-        color: #0f172a;
-    }
-    .skill-list {
-        color: #334155;
-    }
-    .project-item {
-        margin-bottom: 6px;
-    }
-    .project-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: baseline;
-        margin-bottom: 1px;
-    }
-    .project-name {
-        font-size: 9.3pt;
-        font-weight: 700;
-        color: #0f172a;
-    }
-    .project-role {
-        font-weight: 600;
-        color: #0284c7;
-        font-size: 8.6pt;
-    }
-    .project-tech {
-        font-size: 8pt;
-        color: #64748b;
-        font-family: monospace;
-    }
-    .project-desc {
-        font-size: 8.6pt;
-        color: #334155;
-        padding-left: 12px;
-    }
-    .project-desc li {
-        margin-bottom: 1px;
-    }
-</style>
-</head>
-<body>
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const read = (file) =>
+  JSON.parse(fs.readFileSync(path.join(root, file), "utf8"));
+const profile = read("src/data/profile.json");
 
-<div class="header">
-    <div class="name-title">
-        <h1>Azimjon Kamiljanov</h1>
-        <h2>AI & Full-Stack Developer (Student)</h2>
-    </div>
-    <div class="contact-info">
-        <div>Tashkent, Uzbekistan</div>
-        <div>Email: <a href="mailto:azimjonkomiljonov907@gmail.com">azimjonkomiljonov907@gmail.com</a></div>
-        <div>Telegram: <a href="https://t.me/CyberAgentNexus">@CyberAgentNexus</a></div>
-        <div>GitHub: <a href="https://github.com/AzimjonKamiljanov">github.com/AzimjonKamiljanov</a></div>
-        <div>Portfolio: <a href="https://azimjon.dev">https://azimjon.dev</a></div>
-    </div>
-</div>
+const OUTPUT = "public/assets/Azimjon_Kamiljanov_CV.pdf";
+const EMAIL = "azimjonkomiljonov907@gmail.com";
 
-<div class="section">
-    <div class="section-title">Education & Academic Studies</div>
-    <div class="education-item">
-        <div>
-            <span class="education-school">PDP University</span> — 
-            <span class="education-degree">Bachelor of Science in Artificial Intelligence (2nd-Year Student)</span>
-        </div>
-        <div class="education-date">2024 — Present</div>
-    </div>
-    <div class="education-item">
-        <div>
-            <span class="education-school">School 21 Tashkent</span> — 
-            <span class="education-degree">Cybersecurity & Low-Level Systems Programming (Peer-to-Peer Curriculum)</span>
-        </div>
-        <div class="education-date">2024 — Present</div>
-    </div>
-</div>
-
-<div class="section">
-    <div class="section-title">Summary</div>
-    <p class="summary-text">
-        AI & Full-Stack Developer and computer science student with hands-on expertise in autonomous multi-agent systems, real-time WebRTC/VoIP pipelines, GPU-accelerated local inference (PyTorch, Whisper, Kokoro TTS), and 3D WebGL data visualizations. Creator of CyberAgent TITAN NEXUS, integrating full-duplex conversational voice telephony via Telegram with autonomous command orchestration. Focused on reliable systems engineering, algorithmic rigor, and clean user experience.
-    </p>
-</div>
-
-<div class="section">
-    <div class="section-title">Technical Skills</div>
-    <div class="skills-grid">
-        <div class="skill-cat">AI & Agents:</div>
-        <div class="skill-list">Python, PyTorch, CUDA, Whisper Large-v3-Turbo, Kokoro TTS, Gemini Flash, DeepSeek R1, Groq LPU, Agent Tooling.</div>
-        
-        <div class="skill-cat">VoIP & Real-time:</div>
-        <div class="skill-list">WebRTC Duplex Audio, Telegram Hydrogram VoIP Engine, Low-latency Audio Buffering, Audio DSP.</div>
-
-        <div class="skill-cat">Frontend & 3D:</div>
-        <div class="skill-list">Three.js, WebGL, GLSL Shaders, JavaScript (ES6+), React, Vite, HTML5, CSS3, GSAP.</div>
-
-        <div class="skill-cat">Backend & Security:</div>
-        <div class="skill-list">Node.js, Express, FastAPI, PostgreSQL, Redis, REST APIs, Cryptography Labs, Linux Systems.</div>
-
-        <div class="skill-cat">DevOps & Cloud:</div>
-        <div class="skill-list">Docker, Cloudflare Workers, Git, GitHub Actions CI/CD, DevSecOps.</div>
-    </div>
-</div>
-
-<div class="section">
-    <div class="section-title">Key Projects & Systems</div>
-
-    <div class="project-item">
-        <div class="project-header">
-            <div>
-                <span class="project-name">CyberAgent TITAN NEXUS</span> — <span class="project-role">Creator & Developer</span>
-            </div>
-            <div class="project-tech">Python • PyTorch • WebRTC • Gemini Flash • CUDA</div>
-        </div>
-        <ul class="project-desc">
-            <li>Built an autonomous multi-tool agent featuring live 1-on-1 full-duplex voice calls over Telegram VoIP via custom WebRTC streaming.</li>
-            <li>Implemented a low-latency speech pipeline pairing PyTorch Whisper for speech recognition with Kokoro for neural speech synthesis.</li>
-            <li>Created 180+ modular tools enabling system maintenance, container control, codebase navigation, and automated workflows.</li>
-        </ul>
-    </div>
-
-    <div class="project-item">
-        <div class="project-header">
-            <div>
-                <span class="project-name">3D Solar System Developer Portfolio</span> — <span class="project-role">Developer & Designer</span>
-            </div>
-            <div class="project-tech">Three.js • WebGL • GLSL • Vite • Cloudflare Workers</div>
-        </div>
-        <ul class="project-desc">
-            <li>Engineered an interactive 3D WebGL solar system featuring 9 planets, concentric orbits, custom GLSL solar shaders, and 1,400+ instanced asteroids at 60 FPS.</li>
-            <li>Implemented accessible fallback modes, trilingual localization (UZ/EN/RU), and Moon terminal direct contact form.</li>
-        </ul>
-    </div>
-
-    <div class="project-item">
-        <div class="project-header">
-            <div>
-                <span class="project-name">UstaPro Master CAD 3D</span> — <span class="project-role">Lead Developer</span>
-            </div>
-            <div class="project-tech">Three.js • Telegram Mini App • CAD Algorithms</div>
-        </div>
-        <ul class="project-desc">
-            <li>Developed an interactive 3D construction calculation tool for roofs, ceilings, walls, and flooring with real-time bill-of-materials generation.</li>
-            <li>Automated unit test coverage with 98 passing test suites and responsive Telegram WebApp integration.</li>
-        </ul>
-    </div>
-
-    <div class="project-item">
-        <div class="project-header">
-            <div>
-                <span class="project-name">CareTrack Clinic ERP</span> — <span class="project-role">Full-Stack Developer</span>
-            </div>
-            <div class="project-tech">Next.js • Node.js • PostgreSQL</div>
-        </div>
-        <ul class="project-desc">
-            <li>Engineered a medical clinic management platform featuring electronic medical records (EMR), patient queues, and role-based access.</li>
-        </ul>
-    </div>
-</div>
-
-<div class="section">
-    <div class="section-title">Languages</div>
-    <p class="summary-text">
-        <strong>Uzbek</strong> (Native) &bull; <strong>English</strong> (B1 &ndash; Intermediate) &bull; <strong>Russian</strong> (A1 &ndash; Elementary)
-    </p>
-</div>
-
-</body>
-</html>
-`;
-
-const htmlPath = path.resolve("/tmp/resume_azimjon.html");
-const pdfPath = path.resolve(
-  process.cwd(),
-  "assets/Azimjon_Kamiljanov_Resume.pdf",
-);
-const publicPdfPath = path.resolve(
-  process.cwd(),
-  "public/assets/Azimjon_Kamiljanov_Resume.pdf",
-);
-
-fs.writeFileSync(htmlPath, resumeHtml, "utf8");
-
-console.log(
-  "Generating ATS-friendly 1-page A4 Resume PDF via Chrome headless...",
-);
-
-const chromeArgs = [
-  "--headless=new",
-  "--no-sandbox",
-  "--disable-gpu",
-  "--print-to-pdf-no-header",
-  `--print-to-pdf=${pdfPath}`,
-  htmlPath,
+const SKILLS = [
+  ["Languages", "Python, JavaScript, HTML, CSS"],
+  ["Web & 3D", "Three.js, WebGL, GLSL, Vite, Express, EJS"],
+  [
+    "Bots & voice AI",
+    "python-telegram-bot, aiosqlite, Gemini Live, faster-whisper, Ollama",
+  ],
+  ["Delivery", "Cloudflare Workers, Docker, GitHub Actions, Git, Linux"],
 ];
 
-const proc = spawn("google-chrome-stable", chromeArgs);
+const PROJECTS = [
+  {
+    name: "3D Solar System portfolio",
+    stack: "Three.js, GLSL, Vite, Cloudflare Workers",
+    url: "github.com/AzimjonKamiljanov/azimjon-portfolio-3d",
+    points: [
+      "Trilingual 3D site in vanilla Three.js with optional in-browser hand control (MediaPipe).",
+      "Contact API on Cloudflare Workers with a strict Content Security Policy, origin checks and rate limiting; unit and browser tests run in CI.",
+    ],
+  },
+  {
+    name: "Cyber Agent",
+    stack: "Python, Gemini Live, faster-whisper, Ollama",
+    note: "private repository",
+    points: [
+      "Voice assistant that speaks Uzbek and controls a workstation through a policy-controlled tool layer.",
+      "Three voice modes, from low-latency streaming to a fully local pipeline.",
+    ],
+  },
+  {
+    name: "Mafia / Detective Telegram bot",
+    stack: "Python, python-telegram-bot, aiosqlite, Docker",
+    url: "github.com/AzimjonKamiljanov/mafia-bot",
+    points: [
+      "Asynchronous multiplayer game bot in Uzbek with roles, voting and game phases; deployable with Docker.",
+    ],
+  },
+  {
+    name: "CareTrack Clinic",
+    stack: "Node.js, Express, EJS, sql.js",
+    url: "github.com/AzimjonKamiljanov/caretrack-clinic",
+    points: [
+      "Server-rendered patient and appointment records with session sign-in, bcrypt password hashing and QR codes.",
+    ],
+  },
+];
 
-proc.on("close", (code) => {
-  if (code === 0 && fs.existsSync(pdfPath)) {
-    const stats = fs.statSync(pdfPath);
-    fs.mkdirSync(path.dirname(publicPdfPath), { recursive: true });
-    fs.copyFileSync(pdfPath, publicPdfPath);
-    console.log(
-      `✓ Resume PDF generated successfully! Size: ${stats.size} bytes at ${pdfPath}`,
-    );
-    console.log(`✓ Mirrored to ${publicPdfPath}`);
-  } else {
-    console.error(`Failed to generate PDF. Exit code: ${code}`);
-    process.exit(1);
-  }
-});
+const escape = (text) =>
+  text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const link = (url, label = url) =>
+  `<a href="https://${url}">${escape(label)}</a>`;
+
+const html = `<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>${profile.name} — CV</title>
+<style>
+  @page { size: A4; margin: 14mm 15mm; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font: 10pt/1.45 "Segoe UI", Arial, sans-serif; color: #0f172a; }
+  a { color: #0369a1; text-decoration: none; }
+  header { border-bottom: 2px solid #0f172a; padding-bottom: 8px; }
+  h1 { font-size: 22pt; line-height: 1.15; }
+  .role { font-size: 11.5pt; font-weight: 600; color: #0369a1; }
+  .contacts { margin-top: 4px; font-size: 9.5pt; }
+  h2 { margin: 14px 0 6px; font-size: 10.5pt; text-transform: uppercase;
+       letter-spacing: .06em; border-bottom: 1px solid #cbd5e1; padding-bottom: 2px; }
+  .row { display: flex; justify-content: space-between; gap: 12px; }
+  .meta { color: #475569; font-size: 9pt; }
+  dl { display: grid; grid-template-columns: 32mm 1fr; row-gap: 2px; }
+  dt { font-weight: 600; }
+  article { margin-bottom: 8px; break-inside: avoid; }
+  ul { padding-left: 16px; }
+</style></head><body>
+<header>
+  <h1>${profile.name}</h1>
+  <p class="role">${escape(profile.title.en)}</p>
+  <p class="contacts">Tashkent, Uzbekistan &middot;
+    <a href="mailto:${EMAIL}">${EMAIL}</a> &middot;
+    ${link("t.me/KamiljanovAzimjon", "Telegram @KamiljanovAzimjon")}<br>
+    ${link("azimjon.dev")} &middot; ${link("github.com/AzimjonKamiljanov")}</p>
+</header>
+
+<h2>Summary</h2>
+<p>Student developer working mostly in Python and JavaScript on voice AI
+assistants, Telegram bots, web applications and 3D interfaces. Studying
+artificial intelligence at PDP University and cybersecurity at School 21.</p>
+
+<h2>Education</h2>
+${profile.education
+  .map(
+    (
+      item,
+    ) => `<div class="row"><p><strong>${item.institution}</strong> — ${escape(item.degree.en)}</p>
+<p class="meta">${item.period}</p></div>`,
+  )
+  .join("\n")}
+
+<h2>Skills</h2>
+<dl>${SKILLS.map(([key, value]) => `<dt>${escape(key)}</dt><dd>${escape(value)}</dd>`).join("")}</dl>
+
+<h2>Projects</h2>
+${PROJECTS.map(
+  (project) => `<article>
+  <div class="row"><p><strong>${escape(project.name)}</strong></p><p class="meta">${escape(project.stack)}</p></div>
+  <p class="meta">${project.url ? link(project.url) : escape(project.note)}</p>
+  <ul>${project.points.map((point) => `<li>${escape(point)}</li>`).join("")}</ul>
+</article>`,
+).join("\n")}
+
+<h2>Languages</h2>
+<p>${profile.languages.map((l) => `${l.name} (${l.cefr === "Native" ? "native" : `${l.cefr}, ${l.level.toLowerCase()}`})`).join(" &middot; ")}</p>
+</body></html>`;
+
+const browser = await chromium.launch({ channel: "chrome" });
+try {
+  const page = await browser.newPage();
+  await page.setContent(html, { waitUntil: "load" });
+  await page.pdf({
+    path: path.join(root, OUTPUT),
+    preferCSSPageSize: true,
+    printBackground: true,
+    tagged: true,
+  });
+  console.log(`Wrote ${OUTPUT}`);
+} finally {
+  await browser.close();
+}

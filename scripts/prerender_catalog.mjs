@@ -28,11 +28,11 @@ export function generateAccessibleFallbackHtml() {
       ? `<p><em>Muallif: ${p.originalAuthor}</em></p>`
       : "";
     const link = p.link
-      ? `<p><a href="${p.link}" target="_blank" rel="noopener noreferrer">${p.linkText || "Loyiha havolasi"}</a></p>`
+      ? `<p><a href="${p.link}" target="_blank" rel="noopener noreferrer">${p.linkText?.uz || "Loyiha havolasi"}</a></p>`
       : "";
 
     return `
-            <article class="fallback-project-card" style="margin-bottom: 1.5rem; padding: 1rem; border: 1px solid #334155; border-radius: 8px;">
+            <article class="fallback-project-card">
                 <h3>${title}</h3>
                 <p><strong>${subtitle}</strong></p>
                 ${author}
@@ -42,6 +42,15 @@ export function generateAccessibleFallbackHtml() {
             </article>
         `;
   }
+
+  const toolsSection = (items) =>
+    items.length
+      ? `
+            <section id="tools-section">
+                <h3>Ishlatiladigan Vositalar (${items.length})</h3>
+                ${items.map(renderItem).join("")}
+            </section>`
+      : "";
 
   return `
         <div id="accessible-fallback" class="accessible-fallback" role="region" aria-label="Accessible Portfolio Summary">
@@ -61,26 +70,35 @@ export function generateAccessibleFallbackHtml() {
                 <h3>Aloqa Kanallari</h3>
                 <ul>
                     <li>Telegram: <a href="${profile.links.telegramPersonal}">@KamiljanovAzimjon</a></li>
-                    <li>Telegram Kanal / VoIP Bot: <a href="${profile.links.telegram}">@CyberAgentNexus</a></li>
+                    <li>Telegram (ikkinchi manzil): <a href="${profile.links.telegram}">@CyberAgentNexus</a></li>
                     <li>GitHub: <a href="${profile.links.github}">github.com/AzimjonKamiljanov</a></li>
                     <li>Veb-sayt: <a href="${profile.links.website}">azimjon.dev</a></li>
                 </ul>
             </section>
 
             <section id="projects-section">
-                <h3>Mualliflik Loyihalari (${myProjects.length})</h3>
-                ${myProjects.map(renderItem).join("")}
+                <h3>Loyihalar (${myProjects.length - 1})</h3>
+                ${myProjects
+                  .filter((p) => p.id !== "sun")
+                  .map(renderItem)
+                  .join("")}
             </section>
-
-            <section id="tools-section">
-                <h3>Ishlatiladigan Vositalar & Ochiq Kodli Tizimlar (${toolsAndOpenSource.length})</h3>
-                ${toolsAndOpenSource.map(renderItem).join("")}
-            </section>
+${toolsSection(toolsAndOpenSource)}
         </div>
     `.trim();
 }
 
+/** Rewrites the generated block inside index.html. Run: npm run prerender */
 if (process.argv[1] === __filename) {
-  const html = generateAccessibleFallbackHtml();
-  console.log(`Generated accessible fallback HTML (${html.length} bytes).`);
+  const indexPath = path.join(rootDir, "index.html");
+  const html = fs.readFileSync(indexPath, "utf8");
+  const start = html.indexOf('<div id="accessible-fallback"');
+  const end = html.indexOf("</main>", start);
+  if (start < 0 || end < 0) throw new Error("fallback block not found");
+  fs.writeFileSync(
+    indexPath,
+    `${html.slice(0, start)}${generateAccessibleFallbackHtml()}
+    ${html.slice(end)}`,
+  );
+  console.log("index.html: text version regenerated from the data files.");
 }
