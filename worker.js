@@ -10,6 +10,7 @@ import {
   LEGACY_RESUME_PATH,
   RESUME_PATH,
   handleAsset,
+  notFound,
   redirect,
 } from "./worker/assets.js";
 import { handleConfig } from "./worker/config.js";
@@ -23,6 +24,8 @@ import {
   isAllowedOrigin,
   jsonResponse,
 } from "./worker/http.js";
+import { handleInternal } from "./worker/internal.js";
+import { handlePresence } from "./worker/presence.js";
 import { getTurnstileConfig } from "./worker/turnstile.js";
 
 // workerd refuses to start when a named export is a plain value, so only
@@ -54,6 +57,22 @@ export default {
         );
       }
       return handleConfig(env);
+    }
+
+    if (path === "/api/presence") {
+      if (request.method !== "GET" && request.method !== "HEAD") {
+        return jsonResponse(
+          { ok: false, error: "Method Not Allowed" },
+          { status: 405, turnstile: turnstileEnabled },
+        );
+      }
+      return handlePresence(env, turnstileEnabled);
+    }
+
+    // Any refusal falls through to the same 404 as an unknown path.
+    if (path.startsWith("/internal/")) {
+      const response = await handleInternal(request, env, url);
+      return response ?? notFound(turnstileEnabled);
     }
 
     if (path === CSP_REPORT_PATH) {
