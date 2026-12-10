@@ -5,9 +5,30 @@
  */
 
 import projects from "./projects.json";
+import profile from "./profile.json";
 import { translations } from "../i18n/translations.js";
 
 const byId = new Map(projects.map((project) => [project.id, project]));
+
+/** What a body's panel needs besides its text, with or without the scene. */
+export function bodyData(id) {
+  if (id === "moon") {
+    return {
+      id,
+      isMoon: true,
+      ...translations.moon.uz,
+      actionUrl: profile.links.telegram,
+      githubUrl: profile.links.github,
+    };
+  }
+  const isSun = id === "sun";
+  return {
+    id,
+    isSun,
+    title: byId.get(id)?.uz.title ?? id,
+    actionUrl: isSun ? profile.links.telegramPersonal : null,
+  };
+}
 
 export function localizeObject(objData, lang) {
   if (!objData) return objData;
