@@ -68,7 +68,7 @@ export default [
 
   // Cloudflare Worker: service-worker-ish globals, no DOM.
   {
-    files: ["worker.js"],
+    files: ["worker.js", "worker/**/*.js"],
     languageOptions: {
       ecmaVersion: 2024,
       sourceType: "module",
