@@ -27,6 +27,7 @@ import {
 import { handleInternal } from "./worker/internal.js";
 import { handlePresence } from "./worker/presence.js";
 import { getTurnstileConfig } from "./worker/turnstile.js";
+import { handleTwinChat, handleTwinSession } from "./worker/twin.js";
 
 // workerd refuses to start when a named export is a plain value, so only
 // functions and classes may be exported from this entry module.
@@ -67,6 +68,13 @@ export default {
         );
       }
       return handlePresence(env, turnstileEnabled);
+    }
+
+    if (path === "/api/twin/session") {
+      return handleTwinSession(request, env, url);
+    }
+    if (path === "/api/twin/chat") {
+      return handleTwinChat(request, env, url, ctx);
     }
 
     // Any refusal falls through to the same 404 as an unknown path.

@@ -1,5 +1,6 @@
 import { jsonResponse } from "./http.js";
 import { getTurnstileConfig } from "./turnstile.js";
+import { isTwinOpen } from "./twin.js";
 
 /** Public runtime configuration the browser needs before rendering the form. */
 export function handleConfig(env) {
@@ -16,6 +17,8 @@ export function handleConfig(env) {
         enabled: turnstile.enabled,
         siteKey: turnstile.siteKey,
       },
+      // Whether the AI chat can be opened right now.
+      twin: { enabled: isTwinOpen(env) },
     },
     {
       turnstile: turnstile.enabled,
