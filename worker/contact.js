@@ -1,12 +1,22 @@
 import {
+  declaresOversize,
+  getClientIp,
   getCorsHeaders,
   getMsg,
   isAllowedOrigin,
+  isJsonRequest,
   jsonResponse,
+  parseJsonObject,
+  parseLang,
+  readCappedText,
   sanitizeInput,
 } from "./http.js";
 import { checkRateLimit } from "./rateLimit.js";
-import { getTurnstileConfig, verifyTurnstile } from "./turnstile.js";
+import {
+  TWIN_TURNSTILE_ACTION,
+  getTurnstileConfig,
+  verifyTurnstile,
+} from "./turnstile.js";
 
 // Strict HTML escaping for Telegram messages
 function escapeTg(str) {
@@ -28,66 +38,55 @@ export async function handleContact(request, env, url) {
       turnstile: turnstile.enabled,
       extra,
     });
+  const fail = (lang, key, status, extra) =>
+    reply({ ok: false, error: getMsg(lang, key), code: key }, status, extra);
 
   // 1. Origin verification
   if (origin && !isAllowedOrigin(origin, url.host, isDev)) {
     return jsonResponse(
-      { ok: false, error: getMsg("uz", "forbiddenOrigin") },
+      {
+        ok: false,
+        error: getMsg("uz", "forbiddenOrigin"),
+        code: "forbiddenOrigin",
+      },
       { status: 403, turnstile: turnstile.enabled },
     );
   }
 
   // 2. Strict Content-Type check
-  const contentType = request.headers.get("content-type") || "";
-  if (!contentType.toLowerCase().includes("application/json")) {
-    return reply({ ok: false, error: getMsg("uz", "invalidJson") }, 415);
+  if (!isJsonRequest(request)) {
+    return fail("uz", "invalidJson", 415);
   }
 
-  // 3. Declared payload size check. A request may omit Content-Length
-  //    (chunked transfer), so this is only the cheap early rejection; the
-  //    authoritative cap is applied on the bytes actually read, below.
-  const declaredLength = Number.parseInt(
-    request.headers.get("content-length") || "0",
-    10,
-  );
-  if (Number.isFinite(declaredLength) && declaredLength > MAX_CONTACT_BYTES) {
-    return reply({ ok: false, error: getMsg("uz", "validationError") }, 413);
+  // 3. Cheap early rejection; the authoritative cap is applied on the bytes
+  //    actually read, below.
+  if (declaresOversize(request, MAX_CONTACT_BYTES)) {
+    return fail("uz", "validationError", 413);
   }
 
-  // 4. Client IP resolution (do not trust x-forwarded-for)
-  const clientIp =
-    request.headers.get("cf-connecting-ip") ||
-    (isDev ? "127.0.0.1" : "0.0.0.0");
-
-  // 5. Rate limiting
-  const rate = await checkRateLimit(clientIp, env, isDev);
+  // 4. Rate limiting
+  const clientIp = getClientIp(request, isDev);
+  const rate = await checkRateLimit({
+    binding: env.RATE_LIMITER,
+    bucket: "contact",
+    ip: clientIp,
+    max: 5,
+    isDev,
+  });
   if (!rate.allowed) {
-    return reply({ ok: false, error: getMsg("uz", "rateLimited") }, 429, {
+    return fail("uz", "rateLimited", 429, {
       "Retry-After": String(rate.retryAfter),
     });
   }
 
-  // 6. Read the body under a hard byte cap, then parse.
-  let body;
-  try {
-    const raw = await request.text();
-    // `.length` counts UTF-16 units; a multi-byte body can only be larger in
-    // bytes, so this never lets an oversized payload through.
-    if (raw.length > MAX_CONTACT_BYTES) {
-      return reply({ ok: false, error: getMsg("uz", "validationError") }, 413);
-    }
-    body = JSON.parse(raw);
-  } catch {
-    return reply({ ok: false, error: getMsg("uz", "invalidJson") }, 400);
-  }
+  // 5. Read the body under a hard byte cap, then parse.
+  const raw = await readCappedText(request, MAX_CONTACT_BYTES);
+  if (raw === null) return fail("uz", "validationError", 413);
+  const body = parseJsonObject(raw);
+  if (!body) return fail("uz", "invalidJson", 400);
 
-  if (body === null || typeof body !== "object" || Array.isArray(body)) {
-    return reply({ ok: false, error: getMsg("uz", "invalidJson") }, 400);
-  }
-
-  const lang = ["uz", "en", "ru"].includes(body.lang?.toLowerCase())
-    ? body.lang.toLowerCase()
-    : "uz";
+  // 6. Language of the reply
+  const lang = parseLang(body.lang);
 
   // 7. Honeypot check (anti-bot trap)
   if (body._hp || body.website || body.honeypot) {
@@ -97,15 +96,17 @@ export async function handleContact(request, env, url) {
 
   // 8. Turnstile verification, only when the challenge is fully configured.
   if (turnstile.enabled) {
-    const turnstileToken = body["cf-turnstile-response"] || body.turnstileToken;
-    const passed = await verifyTurnstile(
-      turnstileToken,
-      turnstile.secretKey,
+    const passed = await verifyTurnstile({
+      token: body["cf-turnstile-response"] || body.turnstileToken,
+      secretKey: turnstile.secretKey,
       clientIp,
-    );
-    if (!passed) {
-      return reply({ ok: false, error: getMsg(lang, "turnstileFailed") }, 400);
-    }
+      hostnames: ["azimjon.dev", "www.azimjon.dev", url.hostname],
+      // Any widget may submit the form except the one that opens an AI chat
+      // session, whose tokens must stay worth exactly one session.
+      acceptsAction: (action) => action !== TWIN_TURNSTILE_ACTION,
+      isDev,
+    });
+    if (!passed) return fail(lang, "turnstileFailed", 400);
   }
 
   // 9. Input sanitization and validation
@@ -129,7 +130,7 @@ export async function handleContact(request, env, url) {
     actualBody.length < 3 ||
     rawMessage.length > 2500
   ) {
-    return reply({ ok: false, error: getMsg(lang, "validationError") }, 400);
+    return fail(lang, "validationError", 400);
   }
 
   // 10. Contact type identification
@@ -222,7 +223,7 @@ export async function handleContact(request, env, url) {
     console.error(
       "Missing TELEGRAM_BOT_TOKEN or TELEGRAM_CHAT_ID in environment.",
     );
-    return reply({ ok: false, error: getMsg(lang, "serviceUnavailable") }, 500);
+    return fail(lang, "serviceUnavailable", 500);
   }
 
   try {
@@ -246,9 +247,9 @@ export async function handleContact(request, env, url) {
     }
 
     console.error("Telegram API error status:", tgRes.status);
-    return reply({ ok: false, error: getMsg(lang, "serviceUnavailable") }, 502);
+    return fail(lang, "serviceUnavailable", 502);
   } catch {
     console.error("Telegram dispatch error");
-    return reply({ ok: false, error: getMsg(lang, "serviceUnavailable") }, 500);
+    return fail(lang, "serviceUnavailable", 500);
   }
 }

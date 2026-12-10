@@ -1,5 +1,7 @@
 /** Shared HTTP plumbing: security headers, origin rules, responses, input. */
 
+export const CSP_REPORT_PATH = "/api/csp-report";
+
 const TURNSTILE_ORIGIN = "https://challenges.cloudflare.com";
 
 // Cloudflare Web Analytics injects its beacon from this origin. The policy
@@ -54,6 +56,7 @@ function buildCsp(turnstileEnabled) {
     "form-action 'self'",
     "frame-ancestors 'none'",
     "upgrade-insecure-requests",
+    `report-uri ${CSP_REPORT_PATH}`,
   ].join("; ");
 }
 
@@ -185,4 +188,69 @@ export function jsonResponse(
   }
   applySecurityHeaders(headers, Boolean(turnstile));
   return new Response(JSON.stringify(payload), { status, headers });
+}
+
+/** The visitor's address. `x-forwarded-for` is client-controlled: never used. */
+export function getClientIp(request, isDev) {
+  return (
+    request.headers.get("cf-connecting-ip") || (isDev ? "127.0.0.1" : "0.0.0.0")
+  );
+}
+
+export function isJsonRequest(request) {
+  const type = request.headers.get("content-type") || "";
+  return type.toLowerCase().includes("application/json");
+}
+
+/** True when the request already admits to being larger than `maxBytes`. */
+export function declaresOversize(request, maxBytes) {
+  const length = Number.parseInt(
+    request.headers.get("content-length") || "0",
+    10,
+  );
+  return Number.isFinite(length) && length > maxBytes;
+}
+
+/**
+ * Reads a body of at most `maxBytes` bytes, or returns null if it is larger.
+ *
+ * Content-Length is optional (chunked transfer) and only a claim, so the cap
+ * is enforced on the bytes as they arrive and the rest is never buffered.
+ */
+export async function readCappedText(request, maxBytes) {
+  if (declaresOversize(request, maxBytes)) return null;
+  if (!request.body) return "";
+
+  const reader = request.body.getReader();
+  const decoder = new TextDecoder();
+  let total = 0;
+  let text = "";
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) return text + decoder.decode();
+    total += value.byteLength;
+    if (total > maxBytes) {
+      await reader.cancel();
+      return null;
+    }
+    text += decoder.decode(value, { stream: true });
+  }
+}
+
+/** Parses text into a plain JSON object, or returns null. */
+export function parseJsonObject(text) {
+  try {
+    const value = JSON.parse(text);
+    return value !== null && typeof value === "object" && !Array.isArray(value)
+      ? value
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+/** The visitor's language, defaulting to Uzbek for anything unexpected. */
+export function parseLang(value) {
+  const lang = typeof value === "string" ? value.toLowerCase() : "";
+  return lang === "en" || lang === "ru" ? lang : "uz";
 }

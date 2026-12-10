@@ -14,7 +14,9 @@ import {
 } from "./worker/assets.js";
 import { handleConfig } from "./worker/config.js";
 import { handleContact } from "./worker/contact.js";
+import { handleCspReport } from "./worker/cspReport.js";
 import {
+  CSP_REPORT_PATH,
   applySecurityHeaders,
   getCorsHeaders,
   getMsg,
@@ -51,6 +53,10 @@ export default {
         );
       }
       return handleConfig(env);
+    }
+
+    if (path === CSP_REPORT_PATH) {
+      return handleCspReport(request, env);
     }
 
     // CORS preflight for /api/contact
