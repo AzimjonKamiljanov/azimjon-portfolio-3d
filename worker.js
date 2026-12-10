@@ -28,10 +28,11 @@ import { getTurnstileConfig } from "./worker/turnstile.js";
 // workerd refuses to start when a named export is a plain value, so only
 // functions and classes may be exported from this entry module.
 export { cacheControlFor, isServablePath } from "./worker/assets.js";
+export { AgentLink } from "./worker/agentLink.js";
 export { getTurnstileConfig };
 
 export default {
-  async fetch(request, env, _ctx) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const path = url.pathname;
     const isDev = env.ENVIRONMENT === "dev";
@@ -81,7 +82,7 @@ export default {
           { status: 405, turnstile: turnstileEnabled },
         );
       }
-      return handleContact(request, env, url);
+      return handleContact(request, env, url, ctx);
     }
 
     return handleAsset(request, env, url, turnstileEnabled);

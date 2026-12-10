@@ -11,22 +11,19 @@ import {
   readCappedText,
   sanitizeInput,
 } from "./http.js";
+import { createLead } from "./lead.js";
+import { callLink, hasAgentLink, hasQueue } from "./linkClient.js";
 import { checkRateLimit } from "./rateLimit.js";
+import { hasTelegram, sendLead } from "./telegram.js";
 import {
   TWIN_TURNSTILE_ACTION,
   getTurnstileConfig,
   verifyTurnstile,
 } from "./turnstile.js";
 
-// Strict HTML escaping for Telegram messages
-function escapeTg(str) {
-  if (typeof str !== "string") return "";
-  return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-}
-
 const MAX_CONTACT_BYTES = 10240;
 
-export async function handleContact(request, env, url) {
+export async function handleContact(request, env, url, ctx) {
   const isDev = env.ENVIRONMENT === "dev";
   const origin = request.headers.get("Origin");
   const corsHeaders = getCorsHeaders(origin, url.host, isDev);
@@ -134,122 +131,50 @@ export async function handleContact(request, env, url) {
   }
 
   // 10. Contact type identification
-  let detectedType = "phone";
-  if (contact.includes("@") && !contact.startsWith("@")) {
-    detectedType = "email";
-  } else if (contact.startsWith("@")) {
-    detectedType = "tg";
-  } else if (/^\+?\d[\d\s\-()]{6,}$/.test(contact)) {
-    detectedType = "phone";
-  }
+  let kind = "phone";
+  if (contact.startsWith("@")) kind = "tg";
+  else if (contact.includes("@")) kind = "email";
 
-  const typeLabels = {
-    tg: "Telegram (@username)",
-    email: "Email Manzil",
-    phone: "Telefon Raqam",
-  };
-  const currentTypeLabel = typeLabels[detectedType] || "Aloqa Manzili";
-
-  const dateStr = `${new Date().toISOString().replace("T", " ").slice(0, 19)} UTC`;
-
-  // 11. Format Telegram message (guaranteed <= 4096 chars)
-  let safeMessage = rawMessage;
-  if (safeMessage.length > 2000) {
-    safeMessage = `${safeMessage.slice(0, 2000)}... [truncated]`;
-  }
-
-  const tgLines = [
-    "🌌 <b>YANGI MUROJAAT (3D Portfolio Moon Terminal)</b>",
-    "",
-    `👤 <b>F.I.SH / Ismi:</b> ${escapeTg(name)}`,
-    `📡 <b>Aloqa Turi:</b> ${escapeTg(currentTypeLabel)}`,
-    `📱 <b>Aloqa Manzili:</b> ${escapeTg(contact)}`,
-  ];
-  if (finalTopic) tgLines.push(`🎯 <b>Mavzu:</b> ${escapeTg(finalTopic)}`);
-  tgLines.push(
-    `📝 <b>Xabar Matni:</b>\n${escapeTg(safeMessage)}`,
-    "",
-    `⏱ <b>Vaqt:</b> ${dateStr}`,
-    `🌐 <b>Til:</b> ${escapeTg(lang.toUpperCase())}`,
-  );
-  const tgText = tgLines.join("\n");
-
-  // Inline action buttons
-  const inlineButtons = [];
-  if (detectedType === "tg") {
-    const uname = contact.replace(/^@/, "").trim();
-    if (/^[a-zA-Z0-9_]{3,32}$/.test(uname)) {
-      inlineButtons.push([
-        { text: "Telegramda Bog'lanish", url: `https://t.me/${uname}` },
-        {
-          text: "⚡ Javob Qaytarish (Bot)",
-          callback_data: `reply_lead_tg_${uname.slice(0, 35)}`,
-        },
-      ]);
-    }
-  } else if (detectedType === "email") {
-    const cleanEmail = contact.trim();
-    const gmailComposeUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(cleanEmail)}&su=${encodeURIComponent("Azimjon Kamiljanovdan javob")}`;
-    inlineButtons.push([
-      { text: "📧 Gmail orqali yozish", url: gmailComposeUrl },
-      {
-        text: "⚡ Javob Qaytarish (Bot)",
-        callback_data: `reply_lead_email_${cleanEmail.replace(/[^a-zA-Z0-9@._-]/g, "").slice(0, 35)}`,
-      },
-    ]);
-  } else {
-    const phoneNum = contact.replace(/[^+\d]/g, "");
-    if (phoneNum.length >= 7) {
-      inlineButtons.push([
-        {
-          text: "📞 Javob Qaytarish (Bot)",
-          callback_data: `reply_lead_phone_${phoneNum.slice(0, 35)}`,
-        },
-      ]);
-    }
-  }
-  inlineButtons.push([
-    {
-      text: "📞 Favqulodda Qo'ng'iroq (@CyberAgentNexus)",
-      url: "https://t.me/CyberAgentNexus",
-    },
-  ]);
-
-  // 12. Telegram API dispatch — env vars only, no fallback defaults.
-  const botToken = env.TELEGRAM_BOT_TOKEN;
-  const chatId = env.TELEGRAM_CHAT_ID;
-
-  if (!botToken || !chatId) {
+  // 11. Someone has to be able to receive this, or accepting it is a lie.
+  const telegram = hasTelegram(env);
+  if (!telegram && !(hasQueue(env) && hasAgentLink(env))) {
     console.error(
       "Missing TELEGRAM_BOT_TOKEN or TELEGRAM_CHAT_ID in environment.",
     );
     return fail(lang, "serviceUnavailable", 500);
   }
 
-  try {
-    const tgRes = await fetch(
-      `https://api.telegram.org/bot${botToken}/sendMessage`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json; charset=utf-8" },
-        body: JSON.stringify({
-          chat_id: chatId,
-          text: tgText,
-          parse_mode: "HTML",
-          reply_markup: { inline_keyboard: inlineButtons },
-        }),
-      },
+  const lead = createLead({
+    lang,
+    name,
+    kind,
+    contact,
+    topic: finalTopic,
+    message: rawMessage,
+    country: request.cf?.country,
+    turnstile: turnstile.enabled,
+  });
+  const accepted = () =>
+    reply(
+      { ok: true, message: getMsg(lang, "success"), ref: lead.id.slice(-6) },
+      200,
     );
 
-    const tgData = await tgRes.json();
-    if (tgRes.ok && tgData.ok) {
-      return reply({ ok: true, message: getMsg(lang, "success") }, 200);
+  // 12. Queue first: once stored, the message survives a Telegram outage (the
+  //     queue retries it), so the visitor does not have to wait for Telegram.
+  const queued = await callLink(env, "enqueue", { lead });
+  if (queued?.ok) {
+    if (telegram) {
+      const delivery = sendLead(env, lead).then((ok) =>
+        callLink(env, "delivered", { id: lead.id, ok }),
+      );
+      if (ctx?.waitUntil) ctx.waitUntil(delivery);
+      else await delivery;
     }
-
-    console.error("Telegram API error status:", tgRes.status);
-    return fail(lang, "serviceUnavailable", 502);
-  } catch {
-    console.error("Telegram dispatch error");
-    return fail(lang, "serviceUnavailable", 500);
+    return accepted();
   }
+
+  // 13. No queue: Telegram alone decides, as it always has.
+  if (telegram && (await sendLead(env, lead))) return accepted();
+  return fail(lang, "serviceUnavailable", 502);
 }
