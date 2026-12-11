@@ -13,3 +13,11 @@ ENVIRONMENT=dev
 # Setting only one of the two logs an error and leaves the challenge off.
 TURNSTILE_SITE_KEY=optional_turnstile_public_site_key_here
 TURNSTILE_SECRET_KEY=optional_turnstile_secret_key_here
+
+# AI chat (/api/twin/*) — optional. Opens only when BOTH Turnstile keys above
+# and this secret are set. At least 32 characters; any random value will do.
+TWIN_SESSION_SECRET=
+
+# Laptop link (/internal/agent/*) — optional. While this is empty those routes
+# answer 404. At least 32 random characters, shared with the laptop only.
+AGENT_LINK_SECRET=

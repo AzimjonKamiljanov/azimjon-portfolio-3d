@@ -1,0 +1,23 @@
+{
+  "secret": "example-example-example-example-example-",
+  "cases": [
+    {
+      "name": "outbox pull",
+      "ts": "1796893200",
+      "nonce": "AAAAAAAAAAAAAAAAAAAAAA",
+      "method": "GET",
+      "target": "/internal/agent/outbox?limit=20&mode=away",
+      "body": "",
+      "signature": "IFji_QIuhwAM_ag56itC1S-Hz-gy5DnhcLuIFEGqcfs"
+    },
+    {
+      "name": "ack",
+      "ts": "1796893200",
+      "nonce": "AAAAAAAAAAAAAAAAAAAAAA",
+      "method": "POST",
+      "target": "/internal/agent/ack",
+      "body": "{\"ids\":[\"01ARZ3NDEKTSV4RRFFQ69G5FAV\"]}",
+      "signature": "U91p3wvCqleBnazUYlBPWe2HQoGWZGlFcOs-3_OPk0I"
+    }
+  ]
+}

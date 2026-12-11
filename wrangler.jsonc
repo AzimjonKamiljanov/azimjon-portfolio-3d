@@ -19,12 +19,67 @@
     "not_found_handling": "single-page-application",
     "run_worker_first": true
   },
+  // Every optional feature below is off until its secrets exist (see
+  // .dev.vars.example), so this file alone changes nothing visitors see.
+  "vars": {
+    // "on" shows visitors whether the owner's assistant is online.
+    "PRESENCE_PUBLIC": "off",
+    // "off" closes the AI chat without removing any secret.
+    "TWIN_ENABLED": "on",
+    // Workers AI neurons the chat may spend per UTC day (hard maximum 9000;
+    // Cloudflare gives the account 10000 free). "0": fixed answers only.
+    "TWIN_DAILY_NEURONS": "5000"
+  },
+  "ai": {
+    "binding": "AI"
+  },
+  // Contact queue, laptop heartbeat and AI budget. Created on first deploy.
+  // `exports` cannot be switched back to `migrations` afterwards.
+  "exports": {
+    "AgentLink": {
+      "type": "durable-object",
+      "storage": "sqlite"
+    }
+  },
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "AGENT_LINK",
+        "class_name": "AgentLink"
+      }
+    ]
+  },
+  // One limiter per endpoint: the namespaces keep their counts apart.
   "ratelimits": [
     {
       "name": "RATE_LIMITER",
       "namespace_id": "1001",
       "simple": {
         "limit": 5,
+        "period": 60
+      }
+    },
+    {
+      "name": "TWIN_RATE_LIMITER",
+      "namespace_id": "1002",
+      "simple": {
+        "limit": 10,
+        "period": 60
+      }
+    },
+    {
+      "name": "TWIN_SESSION_RATE_LIMITER",
+      "namespace_id": "1003",
+      "simple": {
+        "limit": 3,
+        "period": 60
+      }
+    },
+    {
+      "name": "AGENT_LINK_RATE_LIMITER",
+      "namespace_id": "1004",
+      "simple": {
+        "limit": 10,
         "period": 60
       }
     }
