@@ -99,7 +99,7 @@ export function renderMoonTerminal(currentLang = "uz", overrideTexts = null) {
 
             <form id="terminal-form" class="terminal-form" novalidate>
                 <!-- Honeypot anti-spam trap (invisible to real visitors) -->
-                <input type="text" name="_hp" id="terminal-hp" class="terminal-hp-input" tabindex="-1" autocomplete="off">
+                <input type="text" name="website" id="terminal-hp" class="terminal-hp-input" tabindex="-1" autocomplete="off">
 
                 <div class="terminal-field">
                     <label for="terminal-name">${termTexts.nameLabel || "F.I.SH / ISMINGIZ"}</label>
@@ -298,49 +298,35 @@ export function renderMoonTerminal(currentLang = "uz", overrideTexts = null) {
       }
 
       try {
-        const res = await fetch("/api/contact", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            name,
-            contact,
-            message,
-            lang: currentLang,
-            _hp: hp,
-            ...(turnstileToken
-              ? { "cf-turnstile-response": turnstileToken }
-              : {}),
-          }),
+        const { sendContact } = await import("../api/client.js");
+        const result = await sendContact({
+          name,
+          contact,
+          message,
+          topic: message.match(/^\[(.*?)\]/)?.[1] || "",
+          lang: currentLang,
+          website: hp,
+          turnstileToken: turnstileToken || undefined,
         });
-
-        const data = await res.json();
-        if (res.ok && data.ok) {
-          playUiSuccess();
-          if (feedback) {
-            feedback.className = "terminal-feedback feedback-success";
-            feedback.innerText =
-              data.message ||
-              termTexts.success ||
-              "Xabar muvaffaqiyatli yuborildi!";
-            feedback.classList.remove("hidden");
-          }
-          form.reset();
-          if (charCount) charCount.innerText = "0";
-        } else {
-          playUiError();
-          if (feedback) {
-            feedback.className = "terminal-feedback feedback-error";
-            feedback.innerText =
-              data.error || termTexts.error || "Xatolik yuz berdi.";
-            feedback.classList.remove("hidden");
-          }
+        playUiSuccess();
+        if (feedback) {
+          feedback.className = "terminal-feedback feedback-success";
+          feedback.innerText =
+            result.message ||
+            termTexts.success ||
+            "Xabar muvaffaqiyatli yuborildi!";
+          feedback.classList.remove("hidden");
         }
-      } catch (_err) {
+        form.reset();
+        if (charCount) charCount.innerText = "0";
+      } catch (err) {
         playUiError();
         if (feedback) {
           feedback.className = "terminal-feedback feedback-error";
           feedback.innerText =
-            termTexts.networkError || "Serverga ulanishda xatolik.";
+            err?.code === "network" || !err?.message
+              ? termTexts.networkError || "Serverga ulanishda xatolik."
+              : err.message;
           feedback.classList.remove("hidden");
         }
       } finally {

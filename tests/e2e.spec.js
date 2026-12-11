@@ -143,7 +143,7 @@ test.describe("3D Solar Developer Portfolio E2E Acceptance Tests", () => {
     await page.route("**/api/contact", async (route) => {
       const req = route.request();
       const postData = JSON.parse(req.postData() || "{}");
-      if (postData._hp) {
+      if (postData.website) {
         return route.fulfill({
           status: 400,
           body: JSON.stringify({ error: "Bot detected" }),

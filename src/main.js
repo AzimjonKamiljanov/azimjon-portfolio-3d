@@ -229,6 +229,17 @@ function renderPage(lang) {
   for (const el of document.querySelectorAll("[data-i18n]")) {
     el.textContent = ui.page[el.dataset.i18n];
   }
+  for (const el of document.querySelectorAll("[data-i18n-assistant]")) {
+    el.textContent = ui.assistant[el.dataset.i18nAssistant];
+  }
+  for (const el of document.querySelectorAll(
+    "[data-i18n-assistant-placeholder]",
+  )) {
+    el.placeholder = ui.assistant[el.dataset.i18nAssistantPlaceholder];
+  }
+  for (const el of document.querySelectorAll("[data-i18n-assistant-label]")) {
+    el.setAttribute("aria-label", ui.assistant[el.dataset.i18nAssistantLabel]);
+  }
   for (const el of document.querySelectorAll("[data-i18n-label]")) {
     el.setAttribute("aria-label", ui.page[el.dataset.i18nLabel]);
   }
@@ -312,6 +323,7 @@ async function startScene() {
   engine = bootScene(sceneHooks);
   engine.setOrbitSpeed(orbitSpeed);
   engine.setStill(still);
+  if (presenceState) engine.setBeacon(PRESENCE_COLORS[presenceState]);
   // The visitor may have moved on while it was loading.
   const selected = modals.getCurrentObject();
   if (selected) engine.focus(selected.id);
@@ -320,6 +332,26 @@ async function startScene() {
     resetToOverview: engine.goOverview,
   });
 }
+
+// Presence and the AI chat ask the Worker whether they are on, when idle.
+const PRESENCE_COLORS = { online: 0x65ea92, away: 0xffbd47, offline: 0x8b95a3 };
+let presenceState = null;
+(window.requestIdleCallback || ((fn) => setTimeout(fn, 1500)))(() => {
+  import("./ui/assistant.js")
+    .then(({ initAssistant }) =>
+      initAssistant({
+        getLang: getLanguage,
+        getText: () => getTranslations().ui.assistant,
+        onLanguage: onLanguageChange,
+        onPresence: (state) => {
+          presenceState = state;
+          engine?.setBeacon(PRESENCE_COLORS[state]);
+        },
+        openContact: () => select("moon"),
+      }),
+    )
+    .catch((error) => console.warn("Presence and chat are off:", error));
+});
 
 // After the next paint, so the text is on screen before three.js is fetched.
 requestAnimationFrame(() =>

@@ -96,6 +96,12 @@
             <button type="button" id="overview-btn" class="bar-link"><span id="overview-btn-text">Umumiy Ko'rinish</span></button>
             <button type="button" id="tour-toggle-btn" class="bar-link"><span id="tour-toggle-text">Avto-Sayohat</span></button>
         </nav>
+        <!-- Shown only when /api/presence reports a public state. -->
+        <button type="button" id="presence" class="presence" hidden>
+            <span class="presence-dot" aria-hidden="true"></span>
+            <span class="presence-who">Cyber Agent</span>
+            <span class="presence-state"></span>
+        </button>
         <div class="lang-switch" role="group" data-i18n-label="languageLabel" aria-label="Til">
             <button type="button" class="lang-btn active" data-lang="uz" lang="uz" aria-label="O'zbekcha">UZ</button>
             <button type="button" class="lang-btn" data-lang="en" lang="en" aria-label="English">EN</button>
@@ -647,6 +653,31 @@
             <div class="catalog-grid" id="catalog-planets-grid"></div>
         </div>
     </div>
+
+    <!-- The AI chat. The button appears only when /api/config says it is on. -->
+    <button type="button" id="twin-dock" class="twin-dock" aria-expanded="false" aria-controls="twin" hidden>
+        <span class="twin-avatar" aria-hidden="true">AI</span>
+        <span data-i18n-assistant="dock">Ask the AI assistant</span>
+    </button>
+    <dialog id="twin" class="twin" aria-labelledby="twin-title">
+        <div class="twin-head">
+            <span class="twin-avatar" aria-hidden="true">AI</span>
+            <div>
+                <h2 id="twin-title" data-i18n-assistant="title">AI assistant</h2>
+                <p data-i18n-assistant="disclaimer"></p>
+            </div>
+            <button type="button" id="twin-close" class="close-btn" data-i18n-assistant-label="close" aria-label="Yopish">✕</button>
+        </div>
+        <div id="twin-log" class="twin-log" role="log" tabindex="0" aria-labelledby="twin-title"></div>
+        <p id="twin-status" class="twin-status" hidden></p>
+        <div id="twin-turnstile" class="twin-turnstile hidden"></div>
+        <form id="twin-form" class="twin-form">
+            <label class="sr-only" for="twin-input" data-i18n-assistant="placeholder">Savol</label>
+            <input id="twin-input" maxlength="1000" autocomplete="off" enterkeyhint="send" data-i18n-assistant-placeholder="placeholder">
+            <button type="submit" id="twin-send" class="cta cta-primary" data-i18n-assistant="send">Yuborish</button>
+        </form>
+        <p id="twin-live" class="sr-only" role="status" aria-live="polite"></p>
+    </dialog>
 
     <script type="module" src="/src/main.js"></script>
 </body>

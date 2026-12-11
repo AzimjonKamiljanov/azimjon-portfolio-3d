@@ -8,6 +8,27 @@ export const translations = {
   // --------------------------------------------------------------------------
   ui: {
     uz: {
+      assistant: {
+        dock: "AI yordamchidan so'rash",
+        title: "AI yordamchi",
+        disclaimer:
+          "Bu Azimjon emas, sun'iy intellekt. Faqat shu saytdagi ochiq ma'lumotlardan javob beradi va hech qanday amal bajarmaydi.",
+        hello:
+          "Salom. Men Azimjonning loyihalari, texnologiyalari va u bilan bog'lanish haqida javob beradigan AI yordamchiman.",
+        placeholder: "Loyiha yoki texnologiya haqida so'rang",
+        send: "Yuborish",
+        close: "Yopish",
+        contact: "Xabar yuborish",
+        degraded: "Hozir faqat qisqa javoblar mavjud.",
+        noTurns: "Bu suhbatdagi savollar tugadi.",
+        rateLimited: "Savollar juda ko'p. {n} soniyadan keyin urinib ko'ring.",
+        unavailable: "AI yordamchi hozir o'chiq.",
+        failed: "Javob kelmadi. Qayta yuboring.",
+        agent: "Cyber Agent",
+        presenceNote:
+          "Azimjonning shaxsiy ovozli yordamchisi. Faqat holati ko'rsatiladi.",
+        states: { online: "onlayn", away: "band", offline: "oflayn" },
+      },
       page: {
         studying: "O'qish",
         studyingValue: "Sun'iy intellekt, 2-kurs, PDP University",
@@ -303,6 +324,27 @@ export const translations = {
       scaleSun: "Quyosh",
     },
     en: {
+      assistant: {
+        dock: "Ask the AI assistant",
+        title: "AI assistant",
+        disclaimer:
+          "This is an AI, not Azimjon. It answers only from public information on this site and cannot do anything else.",
+        hello:
+          "Hello. I am an AI assistant that answers questions about Azimjon's projects, the tools he uses and how to reach him.",
+        placeholder: "Ask about a project or a technology",
+        send: "Send",
+        close: "Close",
+        contact: "Send a message",
+        degraded: "Only short answers are available right now.",
+        noTurns: "This conversation has no questions left.",
+        rateLimited: "Too many questions. Try again in {n} seconds.",
+        unavailable: "The AI assistant is off right now.",
+        failed: "No answer came back. Send it again.",
+        agent: "Cyber Agent",
+        presenceNote:
+          "Azimjon's personal voice assistant. Only its state is shown.",
+        states: { online: "online", away: "away", offline: "offline" },
+      },
       page: {
         studying: "Studying",
         studyingValue: "AI, 2nd year, PDP University",
@@ -590,6 +632,27 @@ export const translations = {
       scaleSun: "Sun",
     },
     ru: {
+      assistant: {
+        dock: "Спросить AI-ассистента",
+        title: "AI-ассистент",
+        disclaimer:
+          "Это ИИ, а не Азимжон. Он отвечает только по открытым данным этого сайта и ничего не делает.",
+        hello:
+          "Здравствуйте. Я AI-ассистент: отвечаю о проектах Азимжона, его технологиях и о том, как с ним связаться.",
+        placeholder: "Спросите о проекте или технологии",
+        send: "Отправить",
+        close: "Закрыть",
+        contact: "Написать сообщение",
+        degraded: "Сейчас доступны только короткие ответы.",
+        noTurns: "Вопросы в этом разговоре закончились.",
+        rateLimited: "Слишком много вопросов. Попробуйте через {n} с.",
+        unavailable: "AI-ассистент сейчас выключен.",
+        failed: "Ответ не пришёл. Отправьте ещё раз.",
+        agent: "Cyber Agent",
+        presenceNote:
+          "Личный голосовой ассистент Азимжона. Показывается только его состояние.",
+        states: { online: "в сети", away: "занят", offline: "не в сети" },
+      },
       page: {
         studying: "Учёба",
         studyingValue: "ИИ, 2-й курс, PDP University",

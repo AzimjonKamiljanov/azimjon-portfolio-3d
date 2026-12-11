@@ -146,6 +146,55 @@ export function resetTurnstile() {
   }
 }
 
+/**
+ * A widget of its own, for a second form on the page. The contact form keeps
+ * the single shared widget above; the Worker accepts each token only for the
+ * `action` it was issued with.
+ *
+ * Resolves to `{ active, token, reset, remove }`; `token()` waits for the
+ * visitor to pass the challenge.
+ */
+export async function createChallenge(container, action) {
+  const inactive = {
+    active: false,
+    token: async () => null,
+    reset() {},
+    remove() {},
+  };
+  const config = await loadTurnstileConfig();
+  if (!config.enabled || !container) return inactive;
+  try {
+    await loadScript();
+  } catch {
+    return inactive;
+  }
+  if (!window.turnstile) return inactive;
+
+  container.classList.remove("hidden");
+  let waiting = [];
+  const id = window.turnstile.render(container, {
+    sitekey: config.siteKey,
+    theme: "dark",
+    size: "flexible",
+    action,
+    callback: (token) => {
+      for (const resolve of waiting) resolve(token);
+      waiting = [];
+    },
+  });
+  return {
+    active: true,
+    token: () =>
+      new Promise((resolve) => {
+        const ready = window.turnstile.getResponse(id);
+        if (ready) resolve(ready);
+        else waiting.push(resolve);
+      }),
+    reset: () => window.turnstile.reset(id),
+    remove: () => window.turnstile.remove(id),
+  };
+}
+
 /** Removes the widget, e.g. when the terminal is re-rendered on language change. */
 export function unmountTurnstile() {
   if (widgetId && window.turnstile) {
