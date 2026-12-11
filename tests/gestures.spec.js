@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { CANVAS_TIMEOUT } from "./helpers/timeouts.js";
+import { waitMs, CANVAS_TIMEOUT } from "./helpers/timeouts.js";
 
 // Helper to generate normalized hand landmarks
 function generateHand({
@@ -262,6 +262,10 @@ test.describe("AI Vision Hand Gesture Control Acceptance Tests", () => {
       timeout: CANVAS_TIMEOUT,
     });
     await page.waitForTimeout(1000);
+
+    // The page opens over Earth; the Sun is at the centre of the system view.
+    await page.click("#overview-btn");
+    await page.waitForTimeout(waitMs(1800));
 
     // Grant consent and open HUD via test harness
     await page.evaluate(() => {

@@ -120,7 +120,8 @@ export function initScene() {
   const ambientLight = new THREE.AmbientLight(0x8ea0c0, 0.22);
   scene.add(ambientLight);
 
-  const sunLight = new THREE.PointLight(0xfffaed, 2800, 0, 2.0);
+  // Gentler than the real inverse square, which left the outer planets black.
+  const sunLight = new THREE.PointLight(0xfffaed, 60, 0, 0.9);
   sunLight.position.set(0, 0, 0);
   scene.add(sunLight);
 

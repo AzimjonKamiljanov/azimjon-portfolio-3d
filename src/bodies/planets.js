@@ -1,7 +1,13 @@
 import * as THREE from "three";
+import {
+  TASHKENT,
+  addEarthDetails,
+  createEarthMaterial,
+  onGlobe,
+} from "./earth.js";
 import { createAtmosphereGlow } from "../scene/setup.js";
 import projectsData from "../data/projects.json";
-import { translations } from "../i18n/translations.js";
+import { bodyData } from "../data/content.js";
 
 // Helper for radial ring geometry mapping
 function createRadialRingGeometry(
@@ -122,7 +128,12 @@ function createUranusRingTexture() {
   return texture;
 }
 
-export function initPlanets(scene, textureLoader, interactableObjects) {
+export function initPlanets(
+  scene,
+  textureLoader,
+  interactableObjects,
+  onEarthReady,
+) {
   const planetsConfig = [
     {
       id: "Mercury",
@@ -153,18 +164,11 @@ export function initPlanets(scene, textureLoader, interactableObjects) {
       radius: 1.55,
       distance: 38,
       speed: 0.0062,
-      texture: "earth_atmos_2048.webp",
-      specular: "earth_specular_2048.webp",
-      normal: "earth_normal_2048.webp",
+      isEarth: true,
       color: 0xffffff,
       tilt: 23.4,
-      hasClouds: true,
       hasMoon: true,
       moonDistance: 3.4,
-      hasAtmosphere: true,
-      atmosphereColor: 0x38bdf8,
-      atmosphereIntensity: 1.35,
-      hasNightLights: true,
     },
     {
       id: "Mars",
@@ -237,7 +241,9 @@ export function initPlanets(scene, textureLoader, interactableObjects) {
   ];
 
   const planetMeshes = [];
-  let earthCloudsMesh = null;
+  let earth = null;
+  let beacon = null;
+  const orbitLines = [];
   let moonMesh = null;
   let moonGroup = null;
 
@@ -269,6 +275,7 @@ export function initPlanets(scene, textureLoader, interactableObjects) {
     });
     const orbitLine = new THREE.LineLoop(orbitGeo, orbitMat);
     scene.add(orbitLine);
+    orbitLines.push(orbitLine);
 
     // 2. Planet container group for orbital rotation
     const orbitGroup = new THREE.Group();
@@ -277,7 +284,10 @@ export function initPlanets(scene, textureLoader, interactableObjects) {
     scene.add(orbitGroup);
 
     // 3. Planet sphere geometry & material
-    const planetGeo = new THREE.SphereGeometry(cfg.radius, 48, 48);
+    const planetGeo = new THREE.SphereGeometry(
+      cfg.radius,
+      ...(cfg.isEarth ? [128, 128] : [48, 48]),
+    );
     const matOptions = {
       roughness: 0.85,
       metalness: 0.15,
@@ -289,65 +299,19 @@ export function initPlanets(scene, textureLoader, interactableObjects) {
       matOptions.map = tex;
     }
 
-    if (cfg.normal) {
-      matOptions.normalMap = textureLoader.load(`assets/${cfg.normal}`);
-    }
-
-    if (cfg.specular) {
-      matOptions.metalnessMap = textureLoader.load(`assets/${cfg.specular}`);
-    }
-
-    const planetMat = new THREE.MeshStandardMaterial(matOptions);
-
-    // Earth Day/Night lights integration
-    if (cfg.hasNightLights) {
-      const nightTex = textureLoader.load("assets/earth_night_2048.webp");
-      nightTex.colorSpace = THREE.SRGBColorSpace;
-
-      planetMat.onBeforeCompile = (shader) => {
-        shader.uniforms.uNightTexture = { value: nightTex };
-        shader.uniforms.uSunPosition = { value: new THREE.Vector3(0, 0, 0) };
-
-        shader.vertexShader = `
-          varying vec3 vEarthWorldPos;
-          varying vec3 vEarthWorldNormal;
-          varying vec2 vEarthUv;
-        ${shader.vertexShader}`;
-
-        shader.vertexShader = shader.vertexShader.replace(
-          `void main() {`,
-          `void main() {
-          vEarthUv = uv;
-          vEarthWorldPos = (modelMatrix * vec4(position, 1.0)).xyz;
-          vEarthWorldNormal = normalize((modelMatrix * vec4(normal, 0.0)).xyz);
-          `,
-        );
-
-        shader.fragmentShader = `
-          uniform sampler2D uNightTexture;
-          uniform vec3 uSunPosition;
-          varying vec3 vEarthWorldPos;
-          varying vec3 vEarthWorldNormal;
-          varying vec2 vEarthUv;
-        ${shader.fragmentShader}`;
-
-        shader.fragmentShader = shader.fragmentShader.replace(
-          `#include <dithering_fragment>`,
-          `#include <dithering_fragment>
-          vec3 sunDir = normalize(uSunPosition - vEarthWorldPos);
-          float sunDot = dot(normalize(vEarthWorldNormal), sunDir);
-          float nightMask = smoothstep(0.08, -0.18, sunDot);
-          vec4 nightCity = texture2D(uNightTexture, vEarthUv);
-          gl_FragColor.rgb += nightCity.rgb * vec3(1.0, 0.88, 0.65) * nightMask * 1.6;
-          `,
-        );
-      };
-    }
+    const planetMat = cfg.isEarth
+      ? createEarthMaterial(textureLoader, onEarthReady)
+      : new THREE.MeshStandardMaterial(matOptions);
 
     const planet = new THREE.Mesh(planetGeo, planetMat);
     planet.position.x = cfg.distance;
     planet.rotation.z = (cfg.tilt * Math.PI) / 180;
     orbitGroup.add(planet);
+
+    if (cfg.isEarth) {
+      earth = planet;
+      beacon = addEarthDetails(planet, cfg.radius);
+    }
 
     // 4. Special cases: Atmosphere, Clouds, Rings, Moon
     if (cfg.hasAtmosphere) {
@@ -358,21 +322,6 @@ export function initPlanets(scene, textureLoader, interactableObjects) {
         1.055,
       );
       planet.add(atmoGlow);
-    }
-
-    if (cfg.hasClouds) {
-      const cloudsGeo = new THREE.SphereGeometry(cfg.radius * 1.015, 48, 48);
-      const cloudsTex = textureLoader.load("assets/earth_clouds_2048.webp");
-      cloudsTex.colorSpace = THREE.SRGBColorSpace;
-      const cloudsMat = new THREE.MeshStandardMaterial({
-        map: cloudsTex,
-        transparent: true,
-        opacity: 0.55,
-        blending: THREE.AdditiveBlending,
-        depthWrite: false,
-      });
-      earthCloudsMesh = new THREE.Mesh(cloudsGeo, cloudsMat);
-      planet.add(earthCloudsMesh);
     }
 
     if (cfg.hasMoon) {
@@ -393,11 +342,7 @@ export function initPlanets(scene, textureLoader, interactableObjects) {
       moonGroup.add(moonMesh);
 
       moonMesh.userData = {
-        id: "moon",
-        isMoon: true,
-        ...translations.moon.uz,
-        actionUrl: "https://t.me/CyberAgentNexus",
-        githubUrl: "https://github.com/AzimjonKamiljanov",
+        ...bodyData("moon"),
         radius: 0.38,
       };
       interactableObjects.push(moonMesh);
@@ -473,15 +418,12 @@ export function initPlanets(scene, textureLoader, interactableObjects) {
     });
   });
 
-  function update(time, delta, orbitMultiplier = 1) {
+  /** `holdEarth` stops the globe turning, so that a place on it stays put. */
+  function update(time, delta, orbitMultiplier = 1, holdEarth = false) {
     planetMeshes.forEach((p) => {
       p.orbitGroup.rotation.y += p.speed * delta * 12 * orbitMultiplier;
-      p.mesh.rotation.y += delta * 0.45;
+      if (!(holdEarth && p.mesh === earth)) p.mesh.rotation.y += delta * 0.45;
     });
-
-    if (earthCloudsMesh) {
-      earthCloudsMesh.rotation.y += delta * 0.55;
-    }
 
     if (moonGroup && moonMesh) {
       moonGroup.rotation.y += delta * 0.65 * orbitMultiplier;
@@ -535,5 +477,22 @@ export function initPlanets(scene, textureLoader, interactableObjects) {
     };
   }
 
-  return { planetMeshes, earthCloudsMesh, moonMesh, update };
+  /** The globe rotation that turns Tashkent to face a compass direction. */
+  function earthRotationFacing(azimuth) {
+    const local = onGlobe(TASHKENT).applyAxisAngle(
+      new THREE.Vector3(0, 0, 1),
+      earth.rotation.z,
+    );
+    return Math.atan2(local.z, local.x) - azimuth - earth.parent.rotation.y;
+  }
+
+  return {
+    planetMeshes,
+    moonMesh,
+    earth,
+    beacon,
+    orbitLines,
+    earthRotationFacing,
+    update,
+  };
 }

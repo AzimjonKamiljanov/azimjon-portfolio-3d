@@ -34,6 +34,33 @@ export function initHud(
         cosmicTelemetryIsland.classList.toggle("island-collapsed");
       telemetryIslandToggleBtn.setAttribute("aria-expanded", !isCollapsed);
     });
+    const close = () => {
+      cosmicTelemetryIsland.classList.add("island-collapsed");
+      telemetryIslandToggleBtn.setAttribute("aria-expanded", "false");
+    };
+    // An entry that opens something puts the menu away; a toggle leaves it.
+    cosmicTelemetryIsland.addEventListener("click", (e) => {
+      if (e.target.closest("[data-closes]")) close();
+    });
+    document.addEventListener("pointerdown", (e) => {
+      // A dialog the menu opened (hand-control consent) is not "outside".
+      if (e.target.closest?.('[role="dialog"]')) return;
+      if (
+        !cosmicTelemetryIsland.contains(e.target) &&
+        !telemetryIslandToggleBtn.contains(e.target)
+      ) {
+        close();
+      }
+    });
+    document.addEventListener("keydown", (e) => {
+      if (
+        e.key === "Escape" &&
+        !cosmicTelemetryIsland.classList.contains("island-collapsed")
+      ) {
+        close();
+        telemetryIslandToggleBtn.focus();
+      }
+    });
   }
 
   if (warpSpeedBtn) {

@@ -36,12 +36,47 @@ test.describe("First visit", () => {
     });
   });
 
-  test("a closed intro stays closed after a reload", async ({ page }) => {
+  test("the opening text is the page's own, not a dismissible card", async ({
+    page,
+  }) => {
+    // It used to have a close button and stay closed on later visits, which
+    // left a returning recruiter with no name on the screen.
     await open(page);
-    await page.click("#intro-close-btn");
-    await expect(page.locator("#intro-card")).toBeHidden();
-    await open(page);
-    await expect(page.locator("#intro-card")).toBeHidden();
+    await expect(page.locator("h1#intro-name")).toHaveText(
+      /Azimjon\s+Kamiljanov/,
+    );
+    await expect(page.locator("#intro-close-btn")).toHaveCount(0);
+  });
+
+  test("the text is readable before WebGL and without it", async ({ page }) => {
+    await page.addInitScript(() => {
+      const real = HTMLCanvasElement.prototype.getContext;
+      HTMLCanvasElement.prototype.getContext = function (type, ...rest) {
+        return /webgl/.test(type) ? null : real.call(this, type, ...rest);
+      };
+    });
+    const errors = [];
+    page.on("pageerror", (err) => errors.push(err.message));
+    await page.goto("/");
+    await expect(page.locator("html")).toHaveClass(/no-webgl/, {
+      timeout: PANEL_TIMEOUT,
+    });
+    await expect(page.locator("#intro-name")).toBeVisible();
+    await expect(page.locator("#skills h2")).toBeAttached();
+    // Panels still open: they never depended on the scene.
+    await page.click("#intro-contact-btn");
+    await expect(page.locator("#moon-terminal-container")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await page.click("#catalog-btn");
+    await expect(page.locator("#catalog-modal")).toBeVisible();
+    expect(errors).toEqual([]);
+  });
+
+  test("skills name only projects that list them", async ({ page }) => {
+    await open(page, "/?lang=en");
+    const groups = page.locator("#skills .skill-group");
+    expect(await groups.count()).toBe(5);
+    await expect(page.locator("#skills")).toContainText("Cyber Agent");
   });
 
   test("?lang= wins over the remembered language and follows the switcher", async ({
@@ -83,7 +118,8 @@ test.describe("First visit", () => {
   }) => {
     await open(page, "/?lang=en");
     await page.click("#intro-projects-btn");
-    await expect(page.locator(".catalog-card").nth(1)).toContainText(
+    // The Sun is the profile, so the first card is the first planet.
+    await expect(page.locator(".catalog-card").first()).toContainText(
       "Patient and appointment records",
     );
   });

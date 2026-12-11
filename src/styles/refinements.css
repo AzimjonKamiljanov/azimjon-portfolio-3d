@@ -105,8 +105,7 @@ textarea:focus-visible,
 #info-panel,
 #catalog-modal,
 .gesture-consent-modal > *,
-.tour-hud,
-.cosmic-telemetry-island {
+.tour-hud {
   background: var(--panel-bg);
   backdrop-filter: var(--blur-lg);
   -webkit-backdrop-filter: var(--blur-lg);
@@ -122,7 +121,6 @@ textarea:focus-visible,
 h1,
 h2,
 h3,
-.brand-title,
 .modal-title {
   font-family: var(--font-display);
   line-height: var(--lh-tight);
@@ -133,7 +131,6 @@ h3,
 
 .badge-tag,
 .gesture-badge,
-.preloader-badge,
 .terminal-status-pill {
   font-family: var(--font-mono);
   font-size: var(--fs-micro);
@@ -152,7 +149,6 @@ button,
 a,
 input,
 textarea,
-.header-link,
 .catalog-card,
 .type-tab {
   transition:
@@ -444,45 +440,12 @@ textarea,
    `button` selector, and giving them a 32px box widened the header strip's
    content past the viewport on phones. They get their target size from the
    pseudo-element overlay below instead. */
-button:not(.header-link),
 a[role="button"],
 .tour-btn,
 .close-btn,
 .type-tab {
   min-width: 32px;
   min-height: 32px;
-}
-
-/* The header is a deliberately dense, horizontally scrollable icon strip.
-   Growing its buttons to a 32px box pushed the last control past the right
-   edge of a 390px viewport, so the hit area is enlarged without touching
-   layout: an invisible overlay centred on each button reaches the pointer
-   target size while the button keeps the width the strip budgeted for it.
-   This is the standard technique for toolbars and is what WCAG 2.5.8's
-   spacing allowance is for. */
-.header-link {
-  position: relative;
-}
-
-.header-link::after {
-  content: "";
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: max(100%, 32px);
-  height: max(100%, 32px);
-  transform: translate(-50%, -50%);
-  /* Purely a hit target: no paint, and it must not swallow the cursor style
-     or the button's own hover state. */
-  pointer-events: none;
-}
-
-@media (pointer: coarse) {
-  .header-link::after {
-    width: max(100%, 44px);
-    height: max(100%, 44px);
-    pointer-events: auto;
-  }
 }
 
 /* 44px is Apple's HIG recommendation rather than the WCAG requirement, and on
@@ -493,7 +456,6 @@ a[role="button"],
 @media (pointer: coarse) and (min-width: 769px) {
   button,
   a[role="button"],
-  .header-link,
   .tour-btn,
   .close-btn {
     min-width: 44px;
@@ -521,14 +483,12 @@ a[role="button"],
    -------------------------------------------------------------------------- */
 
 button:active,
-.header-link:active,
 .type-tab:active {
   transform: translateY(0.5px) scale(0.985);
 }
 
 @media (prefers-reduced-motion: reduce) {
   button:active,
-  .header-link:active,
   .type-tab:active {
     transform: none;
   }
@@ -552,7 +512,7 @@ button:active,
   border-bottom: 1px solid var(--line-1);
 }
 
-.catalog-section-header h4 {
+.catalog-section-header h3 {
   display: flex;
   align-items: center;
   gap: var(--s-3);
@@ -563,7 +523,7 @@ button:active,
   letter-spacing: -0.01em;
 }
 
-.catalog-section-header h4::before {
+.catalog-section-header h3::before {
   content: "";
   width: 2px;
   height: 1em;
@@ -735,157 +695,4 @@ button:active,
 
 .gesture-hold-track.is-active {
   box-shadow: 0 0 12px var(--accent-glow);
-}
-
-/* ---- Intro card ---------------------------------------------------------- */
-.intro-card {
-  position: fixed;
-  left: 24px;
-  bottom: 24px;
-  z-index: 20;
-  box-sizing: border-box;
-  width: min(400px, calc(100vw - 32px));
-  padding: 20px;
-  background: var(--panel-bg-strong);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: var(--r-lg);
-  backdrop-filter: var(--blur-md);
-  color: #f4f4f5;
-  font-family: var(--font-sans);
-}
-
-.intro-card.hidden {
-  display: none;
-}
-
-.intro-name {
-  margin: 0 40px 4px 0;
-  font-family: var(--font-display);
-  font-size: 22px;
-  line-height: 1.2;
-}
-
-.intro-role {
-  margin: 0 0 10px;
-  font-size: var(--fs-sm);
-  color: var(--accent);
-}
-
-.intro-lead {
-  margin: 0 0 16px;
-  font-size: var(--fs-base);
-  line-height: 1.55;
-  color: #c9ced8;
-}
-
-.intro-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.intro-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 40px;
-  padding: 0 16px;
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  border-radius: var(--r-pill);
-  background: rgba(255, 255, 255, 0.04);
-  color: #f4f4f5;
-  font: 600 13px var(--font-sans);
-  text-decoration: none;
-  cursor: pointer;
-}
-
-.intro-btn:hover {
-  background: rgba(255, 255, 255, 0.12);
-}
-
-.intro-btn-primary,
-.intro-btn-primary:hover {
-  border-color: #f4f4f5;
-  background: #f4f4f5;
-  color: #05070d;
-}
-
-.intro-close {
-  position: absolute;
-  top: 10px;
-  right: 10px;
-  width: 32px;
-  height: 32px;
-  border: 0;
-  border-radius: var(--r-pill);
-  background: transparent;
-  color: #a1a1aa;
-  cursor: pointer;
-}
-
-.intro-close:hover {
-  color: #fff;
-  background: rgba(255, 255, 255, 0.1);
-}
-
-@media (max-width: 640px) {
-  .intro-card {
-    left: 16px;
-    bottom: 16px;
-    padding: 16px;
-  }
-
-  body:has(.intro-card:not(.hidden)) #control-hints {
-    display: none;
-  }
-}
-
-/* ---- Planet name tags ---------------------------------------------------- */
-#planet-labels {
-  position: fixed;
-  inset: 0;
-  z-index: 5;
-  overflow: hidden;
-  pointer-events: none;
-}
-
-.planet-label {
-  position: absolute;
-  top: 0;
-  left: 0;
-  padding: 3px 8px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: var(--r-pill);
-  background: rgba(5, 8, 14, 0.7);
-  color: #dbe1ea;
-  font: 500 11px var(--font-sans);
-  white-space: nowrap;
-  cursor: pointer;
-  pointer-events: auto;
-  transition:
-    border-color var(--t-fast) var(--ease-out),
-    color var(--t-fast) var(--ease-out);
-}
-
-.planet-label:hover {
-  border-color: var(--accent-line);
-  color: #fff;
-}
-
-.planet-label.is-hidden {
-  visibility: hidden;
-}
-
-/* Anything that takes over the screen hides the card and the tags. */
-body.cinematic-active .intro-card,
-body.cinematic-active #planet-labels,
-body:has(#info-panel:not(.hidden)) :is(.intro-card, #planet-labels),
-body:has(#catalog-modal:not(.hidden)) :is(.intro-card, #planet-labels),
-body:has(#guide-modal-container:not(.hidden)) :is(.intro-card, #planet-labels),
-body:has(#credits-modal-container:not(.hidden))
-  :is(.intro-card, #planet-labels),
-body:has(#tour-hud:not(.hidden)) :is(.intro-card, #planet-labels),
-body:has(#gesture-hud:not(.hidden)) .intro-card,
-body:has(#preloader:not(.preloader-hidden)) :is(.intro-card, #planet-labels) {
-  display: none;
 }

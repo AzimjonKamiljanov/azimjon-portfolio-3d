@@ -1,8 +1,5 @@
 import * as THREE from "three";
-import profileData from "../data/profile.json";
-import projects from "../data/projects.json";
-
-const sunProfile = projects.find((project) => project.id === "sun");
+import { bodyData } from "../data/content.js";
 
 // Photosphere Shader (5772 K Blackbody, Eddington Limb Darkening, Chromosphere Rim, Differential Rotation)
 const sunVertexShader = `
@@ -257,14 +254,7 @@ export function initSun(scene, textureLoader, interactableObjects) {
 
   // Truthful developer profile attached to Sun
   sun.userData = {
-    id: "sun",
-    isSun: true,
-    // Text for this panel is resolved per language in data/content.js.
-    ...sunProfile.uz,
-    actionUrl: profileData.links.telegramPersonal,
-    actionText: "Telegramda yozish",
-    githubUrl: profileData.links.github,
-    githubText: "GitHub Profil",
+    ...bodyData("sun"),
     radius: 7.2,
   };
 

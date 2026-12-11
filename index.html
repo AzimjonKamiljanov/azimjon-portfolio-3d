@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="uz">
+<html lang="uz" data-view="hero">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -19,7 +19,7 @@
     <meta name="description" content="Azimjon Kamiljanov — Toshkentlik talaba dasturchi (PDP University, School 21). Python va JavaScript loyihalari 3D Quyosh tizimi ko'rinishida.">
     <meta name="author" content="Azimjon Kamiljanov">
     <meta name="robots" content="index, follow">
-    <meta name="theme-color" content="#010106">
+    <meta name="theme-color" content="#05070d">
 
     <!-- OpenGraph / Facebook / Telegram Link Preview -->
     <meta property="og:type" content="website">
@@ -53,6 +53,10 @@
           "image": "https://azimjon.dev/desktop_overview_clean.png",
           "jobTitle": "AI & Full-Stack Developer (Student)",
           "description": "AI & Full-Stack Developer (Student) at PDP University and School 21 Tashkent working with Python and JavaScript on voice AI assistants, Telegram bots, web applications and 3D interfaces.",
+          "affiliation": [
+            { "@type": "CollegeOrUniversity", "name": "PDP University" },
+            { "@type": "EducationalOrganization", "name": "School 21 Tashkent" }
+          ],
           "sameAs": [
             "https://github.com/AzimjonKamiljanov",
             "https://t.me/KamiljanovAzimjon"
@@ -76,250 +80,225 @@
     <!-- Loaded after the component rules so the shared focus ring, glass
          recipe and motion scale can unify what grew per-component. -->
     <link rel="stylesheet" href="/src/styles/refinements.css">
+    <link rel="stylesheet" href="/src/styles/bridge.css">
 </head>
 <body>
-    <noscript>
-        <div class="noscript-banner" role="alert">
-            <p><strong>JavaScript Talab Qilinadi / JavaScript Required:</strong> Ushbu 3D Quyosh Tizimi portfoliosi interaktiv WebGL tajribasini taqdim etadi. Matnli rejim uchun <a href="#accessible-fallback">ushbu sahifaga o'ting</a>.</p>
-        </div>
-    </noscript>
-
     <a href="#main-content" class="skip-link">Asosiy kontentga o'tish / Skip to content</a>
 
-    <!-- Cosmic Control Hints Overlay -->
-    <div id="control-hints" class="control-hints">
-        <span class="hint-icon"><svg class="btn-svg" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><line x1="12" y1="3" x2="12" y2="7"/><line x1="12" y1="17" x2="12" y2="21"/><line x1="3" y1="12" x2="7" y2="12"/><line x1="17" y1="12" x2="21" y2="12"/></svg></span>
-        <span id="control-hints-text">Tortish: Orbit • Skroll: Zoom • Bosish: Ko'rish</span>
-    </div>
-
-    <main id="main-content">
-        <div id="canvas-container" role="application" tabindex="0" aria-label="3D Solar System View"></div>
-
-        <section id="intro-card" class="intro-card" aria-labelledby="intro-name">
-            <button type="button" class="intro-close" id="intro-close-btn" aria-label="Yopish">✕</button>
-            <h2 class="intro-name" id="intro-name">Azimjon Kamiljanov</h2>
-            <p class="intro-role" id="intro-role">AI va full-stack dasturchi (talaba) · Toshkent</p>
-            <p class="intro-lead" id="intro-lead">Python va JavaScript: ovozli AI yordamchilari, Telegram botlari, veb-ilovalar va 3D interfeyslar. Har bir sayyora — bitta loyiha.</p>
-            <div class="intro-actions">
-                <button type="button" class="intro-btn intro-btn-primary" id="intro-projects-btn">Loyihalar</button>
-                <a class="intro-btn" id="intro-cv-link" href="assets/Azimjon_Kamiljanov_CV.pdf" download="Azimjon_Kamiljanov_CV.pdf">CV (PDF)</a>
-                <button type="button" class="intro-btn" id="intro-contact-btn">Bog'lanish</button>
-            </div>
-        </section>
-
-        <!-- Accessible Fallback View for Screen Readers & Search Bots -->
-        <div id="accessible-fallback" class="accessible-fallback" role="region" aria-label="Accessible Portfolio Summary">
-            <h2>Azimjon Kamiljanov — Portfolio (Matnli Rejim / Accessible Fallback)</h2>
-            <p><strong>Unvon:</strong> AI & Full-Stack Dasturchi (Talaba) (AI & Full-Stack Developer (Student))</p>
-            <p><strong>Joylashuv:</strong> Tashkent, Uzbekistan</p>
-            <p><strong>Tavsif:</strong> Assalomu alaykum! Men Azimjon Kamiljanov — PDP Universiteti 2-kurs talabasi (AI yo'nalishi) va School 21 Tashkent ishtirokchisi (kiberxavfsizlik). Asosan Python va JavaScript bilan ishlayman: ovozli AI yordamchilari, Telegram botlari, veb-ilovalar va 3D interfeyslar.</p>
-
-            <section id="education-section">
-                <h3>Ta'lim</h3>
-                <ul>
-                    <li><strong>PDP University</strong> — Sun'iy intellekt (AI) yo'nalishi • 2-kurs talabasi (2024 — Present)</li><li><strong>School 21 Tashkent</strong> — Kiberxavfsizlik va past darajadagi dasturlash (2024 — Present)</li>
-                </ul>
-            </section>
-
-            <section id="contact-section">
-                <h3>Aloqa Kanallari</h3>
-                <ul>
-                    <li>Telegram: <a href="https://t.me/KamiljanovAzimjon">@KamiljanovAzimjon</a></li>
-                    <li>Telegram (ikkinchi manzil): <a href="https://t.me/CyberAgentNexus">@CyberAgentNexus</a></li>
-                    <li>GitHub: <a href="https://github.com/AzimjonKamiljanov">github.com/AzimjonKamiljanov</a></li>
-                    <li>Veb-sayt: <a href="https://azimjon.dev">azimjon.dev</a></li>
-                </ul>
-            </section>
-
-            <section id="projects-section">
-                <h3>Loyihalar (9)</h3>
-                
-            <article class="fallback-project-card">
-                <h3>CareTrack Clinic</h3>
-                <p><strong>Klinika uchun bemor va qabul hisobini yuritish ilovasi</strong></p>
-                
-                <p>Express va EJS asosidagi server tomonda render qilinadigan veb-ilova. Ma'lumotlar sql.js orqali saqlanadi, kirish express-session va bcryptjs bilan himoyalangan, qrcode kutubxonasi bilan QR kodlar generatsiya qilinadi.
-
-Repozitoriya ochiq, JavaScript/CSS/EJS da yozilgan.</p>
-                <p><small>Teglar: Express, EJS, sql.js, bcryptjs, express-session, QR</small></p>
-                <p><a href="https://github.com/AzimjonKamiljanov/caretrack-clinic" target="_blank" rel="noopener noreferrer">Repozitoriyani ochish →</a></p>
-            </article>
-        
-            <article class="fallback-project-card">
-                <h3>Jarvis-X</h3>
-                <p><strong>Modulli, oflayn ishlay oladigan ko'p tilli AI yordamchi</strong></p>
-                
-                <p>GitHub tavsifida shunday ta'riflangan: modulli, oflayn rejimda ishlay oladigan va ingliz hamda o'zbek tillarini qo'llab-quvvatlaydigan AI yordamchi.
-
-Python asosida, Makefile va shell skriptlari bilan yig'iladi. Repozitoriya ochiq.</p>
-                <p><small>Teglar: Python, Makefile, Shell, Offline, EN / UZ</small></p>
-                <p><a href="https://github.com/AzimjonKamiljanov/Jarvis-x" target="_blank" rel="noopener noreferrer">Repozitoriyani ochish →</a></p>
-            </article>
-        
-            <article class="fallback-project-card">
-                <h3>Cyber Agent</h3>
-                <p><strong>O'zbek tilida gaplashadigan shaxsiy ovozli yordamchi</strong></p>
-                
-                <p>Telefon va quloqchin orqali o'zbek tilida muloqot qiladigan, ish stantsiyasini nazorat ostidagi vositalar qatlami orqali boshqaradigan shaxsiy yordamchi.
-
-Ovoz uchta rejimda ishlaydi: WebSocket orqali Gemini Live past kechikishli oqim; mahalliy faster-whisper + Gemini Flash + mahalliy TTS; va to'liq mahalliy rejim — faster-whisper + Ollama (qwen3:8b) + mahalliy TTS.
-
-Bepul tariflar va mahalliy modellar hisobiga qo'shimcha xarajatsiz ishlaydi.
-
-Repozitoriya hozircha yopiq.</p>
-                <p><small>Teglar: Gemini Live, faster-whisper, Ollama, WebSocket, Python, O'zbek tili, Yopiq repo</small></p>
-                
-            </article>
-        
-            <article class="fallback-project-card">
-                <h3>Detektiv (Mafia) bot</h3>
-                <p><strong>O'zbek tilidagi Telegram mafiya o'yini boti</strong></p>
-                
-                <p>Guruhlarda va shaxsiy xabarlarda o'ynaladigan mafiya/detektiv o'yini boti. Asinxron Python arxitekturasi: python-telegram-bot 22.8 va aiosqlite.
-
-Rollar, ovoz berish va o'yin bosqichlari to'liq hujjatlashtirilgan. Docker va Procfile orqali joylashtiriladi.</p>
-                <p><small>Teglar: python-telegram-bot 22.8, aiosqlite, httpx, Docker, Async</small></p>
-                <p><a href="https://github.com/AzimjonKamiljanov/mafia-bot" target="_blank" rel="noopener noreferrer">Repozitoriyani ochish →</a></p>
-            </article>
-        
-            <article class="fallback-project-card">
-                <h3>Elite AI Agent</h3>
-                <p><strong>Xotira va qidiruv vositalari bilan jihozlangan agent</strong></p>
-                
-                <p>Python asosidagi avtonom agent. Vektor xotira uchun chromadb, veb qidiruv uchun duckduckgo-search, ma'lumot sxemalari uchun pydantic va terminal interfeysi uchun rich ishlatiladi.
-
-Repozitoriya ochiq; hujjatlarida ko'p modelli orkestratsiya va RAG tavsiflangan.</p>
-                <p><small>Teglar: Python, pydantic, chromadb, httpx, rich, DuckDuckGo</small></p>
-                <p><a href="https://github.com/AzimjonKamiljanov/elite-ai-agent" target="_blank" rel="noopener noreferrer">Repozitoriyani ochish →</a></p>
-            </article>
-        
-            <article class="fallback-project-card">
-                <h3>Cosmic Portfolio</h3>
-                <p><strong>React asosidagi 3D portfolio — shu saytning salafi</strong></p>
-                
-                <p>Next.js va react-three-fiber asosida qurilgan 3D portfolio. Sahna uchun drei yordamchilari, holat boshqaruvi uchun zustand, animatsiya uchun GSAP va framer-motion ishlatilgan.
-
-Hozir ko'rib turganingiz shu loyihaning keyingi, vanilla Three.js'dagi qayta yozilgan versiyasi.</p>
-                <p><small>Teglar: Next.js, react-three-fiber, drei, zustand, GSAP, TypeScript</small></p>
-                <p><a href="https://github.com/AzimjonKamiljanov/Cosmic_portifolio" target="_blank" rel="noopener noreferrer">Repozitoriyani ochish →</a></p>
-            </article>
-        
-            <article class="fallback-project-card">
-                <h3>3D Quyosh tizimi portfoliosi</h3>
-                <p><strong>Siz hozir ko'rib turgan sayt</strong></p>
-                
-                <p>Vanilla Three.js va GLSL shaderlarida qurilgan quyosh tizimi. Vite bilan yig'iladi, Cloudflare Workers'da joylashtirilgan.
-
-Veb-kamera orqali qo'l harakatlari bilan boshqarish MediaPipe Hands yordamida amalga oshirilgan — model brauzerda ishlaydi, video hech qayerga yuborilmaydi.
-
-Uch tilda: o'zbek, ingliz, rus.</p>
-                <p><small>Teglar: Three.js, WebGL, GLSL, MediaPipe, Cloudflare Workers, Vite</small></p>
-                <p><a href="https://github.com/AzimjonKamiljanov/azimjon-portfolio-3d" target="_blank" rel="noopener noreferrer">Repozitoriyani ochish →</a></p>
-            </article>
-        
-            <article class="fallback-project-card">
-                <h3>Poco</h3>
-                <p><strong>Telefon yordamchisi</strong></p>
-                
-                <p>Kotlin'da yozilgan telefon yordamchisi.
-
-Repozitoriya yopiq, shuning uchun bu yerda faqat tasdiqlangan ma'lumot keltirilgan: asosiy til Kotlin, GitHub tavsifi — «Your phone assistant».</p>
-                <p><small>Teglar: Kotlin, Android, Yopiq repo</small></p>
-                
-            </article>
-        
-            <article class="fallback-project-card">
-                <h3>CyberAgent</h3>
-                <p><strong>Ishlanmoqda — yopiq repozitoriya</strong></p>
-                
-                <p>Python, shell va Docker asosidagi yopiq repozitoriya.
-
-Repo yopiq va hujjati e'lon qilinmagan, shuning uchun bu yerda uni batafsil tavsiflamayman. Ochiq Cyber Agent loyihasi uchun 3-sayyoraga qarang.</p>
-                <p><small>Teglar: Python, Shell, Docker, Yopiq repo</small></p>
-                
-            </article>
-        
-            </section>
-
+    <header id="brand-header" class="bar">
+        <a class="mark" id="home-link" href="#main-content" aria-label="Azimjon Kamiljanov">
+            <svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="12.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4.5 21.5A12.2 12.2 0 0 1 4.5 6.5C9 9 11 11.5 11 14s-2 5-6.5 7.5Z" fill="currentColor" opacity=".28"/><circle class="mark-dot" cx="17" cy="10.5" r="2.4"/></svg>
+            <span class="mark-text">azimjon.dev</span>
+        </a>
+        <nav class="bar-nav" data-i18n-label="navLabel" aria-label="Asosiy">
+            <button type="button" id="home-btn" class="bar-link" data-i18n="home">Bosh sahifa</button>
+            <button type="button" id="catalog-btn" class="bar-link"><span id="catalog-btn-text">Loyihalar</span></button>
+            <button type="button" id="overview-btn" class="bar-link"><span id="overview-btn-text">Umumiy Ko'rinish</span></button>
+            <button type="button" id="tour-toggle-btn" class="bar-link"><span id="tour-toggle-text">Avto-Sayohat</span></button>
+        </nav>
+        <div class="lang-switch" role="group" data-i18n-label="languageLabel" aria-label="Til">
+            <button type="button" class="lang-btn active" data-lang="uz" lang="uz" aria-label="O'zbekcha">UZ</button>
+            <button type="button" class="lang-btn" data-lang="en" lang="en" aria-label="English">EN</button>
+            <button type="button" class="lang-btn" data-lang="ru" lang="ru" aria-label="Русский">RU</button>
         </div>
-    </main>
-
-    <!-- Top Brand Header -->
-    <header id="brand-header">
-        <div class="brand-main-bar">
-            <div class="brand-left">
-                <div class="pulsing-dot"></div>
-                <div>
-                    <h1 class="brand-title">AZIMJON KAMILJANOV</h1>
-                    <p class="brand-subtitle sr-only">AI & Full-Stack Dasturchi (Talaba)</p>
-                </div>
-            </div>
-            <div class="brand-actions">
-                <div class="brand-nav-group" id="brand-nav-group">
-                    <div class="lang-switch-container" aria-label="Tilni tanlash / Select language / Выберите язык">
-                        <button class="lang-btn active" data-lang="uz" title="O'zbek tili">UZ</button>
-                        <button class="lang-btn" data-lang="en" title="English">EN</button>
-                        <button class="lang-btn" data-lang="ru" title="Русский">RU</button>
-                    </div>
-                    <button id="catalog-btn" class="header-link highlight-link" title="Barcha Loyihalar Ro'yxati">
-                        <span class="icon"><svg class="btn-svg" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg></span> <span id="catalog-btn-text">Loyihalar</span>
-                    </button>
-                    <a id="resume-download-btn" class="header-link highlight-resume" href="assets/Azimjon_Kamiljanov_CV.pdf" download="Azimjon_Kamiljanov_CV.pdf" title="Azimjon Kamiljanov • PDF Rezyume / CV">
-                        <span class="icon"><svg class="btn-svg" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><polyline points="9 15 12 18 15 15"/></svg></span> <span id="resume-download-text">CV Yuklab Olish</span>
-                    </a>
-                    <button id="tour-toggle-btn" class="header-link highlight-tour" title="Kinematik Avto-Sayohat / Cinematic Autopilot Tour">
-                        <span class="icon"><svg class="btn-svg" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="7 4 19 12 7 20 7 4"/></svg></span> <span id="tour-toggle-text">Avto-Sayohat</span>
-                    </button>
-                    <a href="https://github.com/AzimjonKamiljanov" target="_blank" rel="noopener noreferrer" class="header-link social-link" title="GitHub Profil">
-                        <span class="icon"><svg class="btn-svg" viewBox="0 0 24 24" width="13" height="13" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/></svg></span> <span class="social-text">GitHub</span>
-                    </a>
-                    <a href="https://t.me/KamiljanovAzimjon" target="_blank" rel="noopener noreferrer" class="header-link telegram-badge social-link" title="Telegram Aloqa">
-                        <span class="icon"><svg class="btn-svg" viewBox="0 0 24 24" width="13" height="13" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12s5.37 12 12 12 12-5.37 12-12S18.63 0 12 0zm5.56 8.16l-1.97 9.28c-.15.65-.53.81-1.08.51l-2.99-2.2-1.44 1.39c-.16.16-.3.3-.61.3l.21-3.04 5.54-5.01c.24-.22-.05-.34-.38-.12L7.98 13.52l-2.94-.92c-.64-.2-.65-.64.13-.95l11.49-4.43c.53-.2 1 .12.9 1.04z"/></svg></span> <span class="social-text">Telegram</span>
-                    </a>
-                </div>
-
-                <div class="brand-group-toggles" id="brand-quick-toggles" aria-label="Tezkor boshqaruvlar">
-                    <button id="audio-toggle-btn" class="header-link audio-muted icon-pod-btn" title="Kosmik Ovozni Yoqish yoki O'chirish" data-tooltip="Kosmik Ovoz">
-                        <span id="audio-toggle-icon"><svg class="btn-svg" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="22" y1="9" x2="16" y2="15"/><line x1="16" y1="9" x2="22" y2="15"/></svg></span> <span id="audio-toggle-text" class="pod-btn-text">Ovoz: O'chiq</span>
-                    </button>
-                    <button id="cinematic-toggle-btn" class="header-link icon-pod-btn" title="Toza Koinot Rejimi (H) / Pure Space Cinematic Mode" data-tooltip="Toza Fazo (H)">
-                        <span id="cinematic-toggle-icon"><svg class="btn-svg" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg></span> <span id="cinematic-toggle-text" class="pod-btn-text">Toza Fazo</span>
-                    </button>
-                    <button id="guide-toggle-btn" class="header-link icon-pod-btn" title="Foydalanish Bo'yicha Ko'rsatma / Guide" data-tooltip="Ko'rsatma">
-                        <span class="icon"><svg class="btn-svg" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></span> <span id="guide-toggle-text" class="pod-btn-text">Ko'rsatma</span>
-                    </button>
-                    <button id="credits-toggle-btn" class="header-link icon-pod-btn" title="Kreditlar va Manbalar / Credits & Attributions" data-tooltip="Kreditlar">
-                        <span class="icon"><svg class="btn-svg" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M14.5 9a3.5 3.5 0 1 0 0 6H15"/></svg></span> <span id="credits-toggle-text" class="pod-btn-text">Kreditlar</span>
-                    </button>
-                </div>
-
-                <button id="telemetry-island-toggle" class="header-link telemetry-island-toggle" title="Koinot Telemetriya Panelini ko'rsatish/yashirish" aria-expanded="false">
-                    <span class="icon"><svg class="btn-svg" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><line x1="12" y1="2" x2="12" y2="6"/><line x1="12" y1="18" x2="12" y2="22"/><line x1="2" y1="12" x2="6" y2="12"/><line x1="18" y1="12" x2="22" y2="12"/></svg></span>
-                    <span class="telemetry-toggle-label">Asboblar</span>
-                    <svg class="chevron-svg" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
-                </button>
-            </div>
-        </div>
-
-        <div class="cosmic-telemetry-island island-collapsed" id="cosmic-telemetry-island">
-            <div class="telemetry-island-badge">
-                <span class="telemetry-pulse"></span>
-                <span class="telemetry-badge-text">HUD TELEMETRIYA</span>
-            </div>
-            <div class="telemetry-buttons-track">
-                <button id="overview-btn" class="header-link" title="Butun Quyosh Tizimi / Solar Overview">
-                    <span class="icon"><svg class="btn-svg" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><ellipse cx="12" cy="12" rx="9.5" ry="4" transform="rotate(-25 12 12)"/></svg></span> <span id="overview-btn-text">Umumiy Ko'rinish</span>
-                </button>
-                <button id="warp-speed-btn" class="header-link" title="Koinot Vaqt Tezligi (1x / 5x / 20x)">
-                    <span class="icon"><svg class="btn-svg" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></span> <span id="warp-speed-text">Vaqt: 1x</span>
-                </button>
-                <button id="gesture-toggle-btn" class="header-link" title="Kamera orqali Qo'l Boshqaruvi (AI Vision)">
-                    <span class="icon"><svg class="btn-svg" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 11V6a2 2 0 0 0-4 0v4m-4-7a2 2 0 0 0-4 0v7m-4-3a2 2 0 0 0-4 0v7a8 8 0 0 0 16 0v-4a2 2 0 0 0-4 0"/></svg></span> <span id="gesture-toggle-text">Qo'l Boshqaruvi</span>
-                </button>
-            </div>
+        <button type="button" id="telemetry-island-toggle" class="menu-btn" data-i18n-label="menuLabel" aria-label="Menyu" aria-expanded="false" aria-controls="cosmic-telemetry-island">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+            <span class="telemetry-toggle-label">Menyu</span>
+        </button>
+        <div class="cosmic-telemetry-island menu island-collapsed" id="cosmic-telemetry-island">
+            <button type="button" id="gesture-toggle-btn" class="menu-item"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 12V6a1.5 1.5 0 0 1 3 0v5M11 11V4.5a1.5 1.5 0 0 1 3 0V11M14 11V6a1.5 1.5 0 0 1 3 0v8a6 6 0 0 1-6 6c-3 0-4-1-6-5l-1-2a1.4 1.4 0 0 1 2.4-1.4L8 14"/></svg><span id="gesture-toggle-text" data-i18n="hands">Qo'l bilan boshqarish</span></button>
+            <button type="button" id="warp-speed-btn" class="menu-item"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6l6 6-6 6M13 6l6 6-6 6"/></svg><span id="warp-speed-text">Vaqt: 1x</span></button>
+            <button type="button" id="motion-toggle-btn" class="menu-item"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg><span id="motion-toggle-text">Harakatni to'xtatish</span></button>
+            <button type="button" id="audio-toggle-btn" class="menu-item audio-muted"><span id="audio-toggle-icon"><svg class="btn-svg" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="22" y1="9" x2="16" y2="15"/><line x1="16" y1="9" x2="22" y2="15"/></svg></span><span id="audio-toggle-text">Ovoz: O'chiq</span></button>
+            <button type="button" id="cinematic-toggle-btn" class="menu-item" data-closes><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span id="cinematic-toggle-text">Toza Fazo</span></button>
+            <button type="button" id="guide-toggle-btn" class="menu-item" data-closes><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.6 2.2c-.8.4-1.1.9-1.1 1.8M12 17h.01"/></svg><span id="guide-toggle-text">Ko'rsatma</span></button>
+            <button type="button" id="credits-toggle-btn" class="menu-item" data-closes><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15 9.5a3.5 3.5 0 1 0 0 5"/></svg><span id="credits-toggle-text">Kreditlar</span></button>
+            <a class="menu-item" id="resume-download-btn" href="assets/Azimjon_Kamiljanov_CV.pdf" download="Azimjon_Kamiljanov_CV.pdf"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg><span id="resume-download-text">CV Yuklab Olish</span></a>
         </div>
     </header>
 
+    <main id="main-content" tabindex="-1">
+        <div id="canvas-container" role="application" tabindex="0" aria-label="3D Solar System View">
+            <div class="backdrop" aria-hidden="true"></div>
+        </div>
+        <div class="scrim" aria-hidden="true"></div>
+
+        <div class="stage">
+            <section id="intro-card" class="hero" aria-labelledby="intro-name">
+                <h1 class="hero-name" id="intro-name"><span>Azimjon</span> <span>Kamiljanov</span></h1>
+                <p class="hero-role" id="intro-role">AI va full-stack dasturchi (talaba), Toshkent</p>
+                <p class="hero-lead" id="intro-lead">Python va JavaScript: ovozli AI yordamchilari, Telegram botlari, veb-ilovalar va 3D interfeyslar. Har bir sayyora — bitta loyiha.</p>
+                <div class="hero-actions">
+                    <button type="button" class="cta cta-primary" id="intro-projects-btn">Loyihalar</button>
+                    <a class="cta" id="intro-cv-link" href="assets/Azimjon_Kamiljanov_CV.pdf" download="Azimjon_Kamiljanov_CV.pdf">CV (PDF)</a>
+                    <button type="button" class="cta" id="intro-contact-btn">Bog'lanish</button>
+                </div>
+                <dl class="hero-facts">
+                    <div><dt data-i18n="studying">O'qish</dt><dd data-i18n="studyingValue">Sun'iy intellekt, 2-kurs, PDP University</dd></div>
+                    <div><dt data-i18n="securityLabel">Kiberxavfsizlik</dt><dd>School 21 Tashkent</dd></div>
+                    <div><dt data-i18n="projectsLabel">Loyihalar</dt><dd data-i18n="projectsValue">9 ta, 6 tasi ochiq</dd></div>
+                </dl>
+            </section>
+            <nav id="nav-container" class="rail" data-i18n-label="railLabel" aria-label="Loyihalar, Quyoshdan boshlab"></nav>
+        </div>
+
+        <!-- The page in text: there without WebGL and without JavaScript.
+             Between the markers it is generated: npm run prerender -->
+        <div id="accessible-fallback" class="page">
+        <!-- profile:start -->
+      <section class="block" id="skills" aria-labelledby="skills-title">
+        <div class="block-head">
+          <h2 id="skills-title">Ko'nikmalar</h2>
+          <p>Har biri shu sahifadagi loyihalarda ishlatilgan.</p>
+        </div>
+        <div class="block-body">
+          <div class="skill-group">
+            <h3>Dasturlash tillari</h3>
+            <dl>
+              <div><dt>Python</dt><dd>Jarvis-X, Cyber Agent, Elite AI Agent, CyberAgent</dd></div>
+              <div><dt>JavaScript</dt><dd>CareTrack Clinic</dd></div>
+              <div><dt>TypeScript</dt><dd>Cosmic Portfolio</dd></div>
+              <div><dt>Kotlin</dt><dd>Poco</dd></div>
+              <div><dt>Shell</dt><dd>Jarvis-X, CyberAgent</dd></div>
+              <div><dt>GLSL</dt><dd>3D Quyosh tizimi portfoliosi</dd></div>
+            </dl>
+          </div>
+          <div class="skill-group">
+            <h3>Sun'iy intellekt</h3>
+            <dl>
+              <div><dt>Gemini Live</dt><dd>Cyber Agent</dd></div>
+              <div><dt>faster-whisper</dt><dd>Cyber Agent</dd></div>
+              <div><dt>Ollama</dt><dd>Cyber Agent</dd></div>
+              <div><dt>chromadb</dt><dd>Elite AI Agent</dd></div>
+              <div><dt>MediaPipe</dt><dd>3D Quyosh tizimi portfoliosi</dd></div>
+            </dl>
+          </div>
+          <div class="skill-group">
+            <h3>Veb, 3D va botlar</h3>
+            <dl>
+              <div><dt>Three.js</dt><dd>3D Quyosh tizimi portfoliosi</dd></div>
+              <div><dt>Next.js</dt><dd>Cosmic Portfolio</dd></div>
+              <div><dt>react-three-fiber</dt><dd>Cosmic Portfolio</dd></div>
+              <div><dt>Express</dt><dd>CareTrack Clinic</dd></div>
+              <div><dt>Vite</dt><dd>3D Quyosh tizimi portfoliosi</dd></div>
+              <div><dt>WebSocket</dt><dd>Cyber Agent</dd></div>
+              <div><dt>python-telegram-bot</dt><dd>Detektiv (Mafia) bot</dd></div>
+            </dl>
+          </div>
+          <div class="skill-group">
+            <h3>Tizimlar va ma'lumotlar</h3>
+            <dl>
+              <div><dt>Docker</dt><dd>Detektiv (Mafia) bot, CyberAgent</dd></div>
+              <div><dt>Cloudflare Workers</dt><dd>3D Quyosh tizimi portfoliosi</dd></div>
+              <div><dt>Makefile</dt><dd>Jarvis-X</dd></div>
+              <div><dt>aiosqlite</dt><dd>Detektiv (Mafia) bot</dd></div>
+              <div><dt>sql.js</dt><dd>CareTrack Clinic</dd></div>
+            </dl>
+          </div>
+          <div class="skill-group">
+            <h3>Xavfsizlik</h3>
+            <dl>
+              <div><dt>bcryptjs</dt><dd>CareTrack Clinic</dd></div>
+              <div><dt>express-session</dt><dd>CareTrack Clinic</dd></div>
+            </dl>
+            <p>School 21 Tashkent'da kiberxavfsizlikni o'rganyapman.</p>
+          </div>
+        </div>
+      </section>
+      <section class="block" id="projects" aria-labelledby="projects-title">
+        <div class="block-head">
+          <h2 id="projects-title">Loyihalar (9)</h2>
+          
+        </div>
+        <div class="block-body">
+          <article class="project">
+            <h3><button type="button" class="project-open" data-target="Mercury">CareTrack Clinic</button></h3>
+            <p>Klinika uchun bemor va qabul hisobini yuritish ilovasi</p>
+            <p class="project-tags">Express, EJS, sql.js, bcryptjs, express-session, QR</p>
+            <p class="project-repo"><a href="https://github.com/AzimjonKamiljanov/caretrack-clinic" target="_blank" rel="noopener noreferrer">GitHub'da ochish</a></p>
+          </article>
+          <article class="project">
+            <h3><button type="button" class="project-open" data-target="Venus">Jarvis-X</button></h3>
+            <p>Modulli, oflayn ishlay oladigan ko'p tilli AI yordamchi</p>
+            <p class="project-tags">Python, Makefile, Shell, Offline, EN / UZ</p>
+            <p class="project-repo"><a href="https://github.com/AzimjonKamiljanov/Jarvis-x" target="_blank" rel="noopener noreferrer">GitHub'da ochish</a></p>
+          </article>
+          <article class="project">
+            <h3><button type="button" class="project-open" data-target="Earth">Cyber Agent</button></h3>
+            <p>O'zbek tilida gaplashadigan shaxsiy ovozli yordamchi</p>
+            <p class="project-tags">Gemini Live, faster-whisper, Ollama, WebSocket, Python, O'zbek tili, Yopiq repo</p>
+            <p class="project-repo"><span>Yopiq repozitoriya</span></p>
+          </article>
+          <article class="project">
+            <h3><button type="button" class="project-open" data-target="Mars">Detektiv (Mafia) bot</button></h3>
+            <p>O'zbek tilidagi Telegram mafiya o'yini boti</p>
+            <p class="project-tags">python-telegram-bot 22.8, aiosqlite, httpx, Docker, Async</p>
+            <p class="project-repo"><a href="https://github.com/AzimjonKamiljanov/mafia-bot" target="_blank" rel="noopener noreferrer">GitHub'da ochish</a></p>
+          </article>
+          <article class="project">
+            <h3><button type="button" class="project-open" data-target="Jupiter">Elite AI Agent</button></h3>
+            <p>Xotira va qidiruv vositalari bilan jihozlangan agent</p>
+            <p class="project-tags">Python, pydantic, chromadb, httpx, rich, DuckDuckGo</p>
+            <p class="project-repo"><a href="https://github.com/AzimjonKamiljanov/elite-ai-agent" target="_blank" rel="noopener noreferrer">GitHub'da ochish</a></p>
+          </article>
+          <article class="project">
+            <h3><button type="button" class="project-open" data-target="Saturn">Cosmic Portfolio</button></h3>
+            <p>React asosidagi 3D portfolio — shu saytning salafi</p>
+            <p class="project-tags">Next.js, react-three-fiber, drei, zustand, GSAP, TypeScript</p>
+            <p class="project-repo"><a href="https://github.com/AzimjonKamiljanov/Cosmic_portifolio" target="_blank" rel="noopener noreferrer">GitHub'da ochish</a></p>
+          </article>
+          <article class="project">
+            <h3><button type="button" class="project-open" data-target="Uranus">3D Quyosh tizimi portfoliosi</button></h3>
+            <p>Siz hozir ko'rib turgan sayt</p>
+            <p class="project-tags">Three.js, WebGL, GLSL, MediaPipe, Cloudflare Workers, Vite</p>
+            <p class="project-repo"><a href="https://github.com/AzimjonKamiljanov/azimjon-portfolio-3d" target="_blank" rel="noopener noreferrer">GitHub'da ochish</a></p>
+          </article>
+          <article class="project">
+            <h3><button type="button" class="project-open" data-target="Neptune">Poco</button></h3>
+            <p>Telefon yordamchisi</p>
+            <p class="project-tags">Kotlin, Android, Yopiq repo</p>
+            <p class="project-repo"><span>Yopiq repozitoriya</span></p>
+          </article>
+          <article class="project">
+            <h3><button type="button" class="project-open" data-target="Pluto">CyberAgent</button></h3>
+            <p>Ishlanmoqda — yopiq repozitoriya</p>
+            <p class="project-tags">Python, Shell, Docker, Yopiq repo</p>
+            <p class="project-repo"><span>Yopiq repozitoriya</span></p>
+          </article>
+        </div>
+      </section>
+      <section class="block" id="education" aria-labelledby="education-title">
+        <div class="block-head">
+          <h2 id="education-title">Ta'lim va tillar</h2>
+          
+        </div>
+        <div class="block-body">
+          <ul class="facts-list">
+            <li><strong>PDP University</strong> <span>Sun'iy intellekt (AI) yo'nalishi • 2-kurs talabasi</span></li>
+            <li><strong>School 21 Tashkent</strong> <span>Kiberxavfsizlik va past darajadagi dasturlash</span></li>
+            <li><strong>O'zbek tili</strong> <span>Ona tili</span></li>
+            <li><strong>Ingliz tili</strong> <span>B1</span></li>
+            <li><strong>Rus tili</strong> <span>A1</span></li>
+          </ul>
+        </div>
+      </section>
+      <section class="block" id="contact" aria-labelledby="contact-title">
+        <div class="block-head">
+          <h2 id="contact-title">Aloqa</h2>
+          
+        </div>
+        <div class="block-body">
+          <ul class="facts-list">
+            <li><strong>Telegram</strong> <a href="https://t.me/KamiljanovAzimjon" target="_blank" rel="noopener noreferrer">@KamiljanovAzimjon</a></li>
+            <li><strong>Email</strong> <a href="mailto:azimjonkomiljonov907@gmail.com">azimjonkomiljonov907@gmail.com</a></li>
+            <li><strong>GitHub</strong> <a href="https://github.com/AzimjonKamiljanov" target="_blank" rel="noopener noreferrer">AzimjonKamiljanov</a></li>
+          </ul>
+          <button type="button" class="cta cta-primary project-open" data-target="moon">Xabar yuborish</button>
+        </div>
+      </section>
+      <!-- profile:end -->
+        </div>
+    </main>
 
     <!-- Floating Cinematic Mode Exit Banner -->
     <div id="cinematic-exit-banner" class="cinematic-exit-banner hidden">
@@ -412,7 +391,7 @@ Repo yopiq va hujjati e'lon qilinmagan, shuning uchun bu yerda uni batafsil tavs
                         <span class="step-icon"><svg class="btn-svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg></span>
                     </div>
                     <h3 id="guide-step8-title">Kinematik Sayoxat & Tugmalar</h3>
-                    <p id="guide-step8-desc">Avto-sayoxat rejimi, 'H' ko'rsatma, 'Space' to'xtatish va 'Esc' chiqish.</p>
+                    <p id="guide-step8-desc">Avto-sayoxat rejimi, '?' ko'rsatma, 'Space' to'xtatish va 'Esc' chiqish.</p>
                 </div>
             </div>
 
@@ -440,7 +419,7 @@ Repo yopiq va hujjati e'lon qilinmagan, shuning uchun bu yerda uni batafsil tavs
                     <h3 id="credits-sec1-title">Astronomik Teksturalar & Xaritalar</h3>
                     <ul class="credits-list">
                         <li><strong>SDO / HMI & AIA:</strong> NASA Solar Dynamics Observatory — Quyosh fotosferasi va doimiy spektr ma'lumotlari (Public Domain).</li>
-                        <li><strong>Visible Earth / Blue Marble:</strong> NASA Earth Observatory — Yer sayyorasi kunduzgi, tungi va bulutlar xaritasi (Public Domain).</li>
+                        <li><strong>Blue Marble / Black Marble:</strong> NASA Earth Observatory — Yer sayyorasining kunduzgi xaritasi va tungi chiroqlari (Black Marble 2016, Public Domain).</li>
                         <li><strong>LRO / LOLA:</strong> NASA Goddard Space Flight Center — Oy yuzasi topografik xaritasi (Public Domain).</li>
                         <li><strong>Planetary Maps:</strong> NASA / JPL-Caltech / Solar System Scope (CC BY 4.0).</li>
                     </ul>
@@ -448,15 +427,15 @@ Repo yopiq va hujjati e'lon qilinmagan, shuning uchun bu yerda uni batafsil tavs
                 <div class="credits-section">
                     <h3 id="credits-sec2-title">Ochiq Kodli Texnologiyalar & Kutubxonalar</h3>
                     <ul class="credits-list">
-                        <li><strong>Three.js (r186):</strong> Ricardo Cabello (Mr.doob) & Contributors (MIT License).</li>
+                        <li><strong>Three.js (r187):</strong> Ricardo Cabello (Mr.doob) & Contributors (MIT License).</li>
                         <li><strong>@mediapipe/tasks-vision:</strong> Google LLC (Apache 2.0).</li>
                         <li><strong>GSAP:</strong> GreenSock Inc.</li>
-                        <li><strong>Fonts:</strong> Inter, Plus Jakarta Sans, JetBrains Mono (SIL Open Font License 1.1).</li>
+                        <li><strong>Font:</strong> IBM Plex Sans (SIL Open Font License 1.1).</li>
                     </ul>
                 </div>
             </div>
             <div class="guide-footer">
-                <a href="https://github.com/AzimjonKamiljanov/Cosmic_portifolio/blob/main/ATTRIBUTIONS.md" target="_blank" rel="noopener noreferrer" class="guide-start-btn" id="credits-external-link">
+                <a href="https://github.com/AzimjonKamiljanov/azimjon-portfolio-3d/blob/main/ATTRIBUTIONS.md" target="_blank" rel="noopener noreferrer" class="guide-start-btn" id="credits-external-link">
                     <span>ATTRIBUTIONS.md (To'liq Ro'yxat) →</span>
                 </a>
             </div>
@@ -654,7 +633,6 @@ Repo yopiq va hujjati e'lon qilinmagan, shuning uchun bu yerda uni batafsil tavs
                 <div class="catalog-categories" id="catalog-categories">
                     <button class="cat-filter-btn active" data-category="all"><span class="cat-label">Barchasi</span> <span class="cat-count" id="cat-count-all"></span></button>
                     <button class="cat-filter-btn" data-category="ai"><span class="cat-label">AI & Agentlar</span></button>
-                    <button class="cat-filter-btn" data-category="security"><span class="cat-label">Kiber & Xavfsizlik</span></button>
                     <button class="cat-filter-btn" data-category="web"><span class="cat-label">Web & Bulut</span></button>
                     <button class="cat-filter-btn" data-category="systems"><span class="cat-label">Tizimlar & Apparat</span></button>
                 </div>

@@ -1,11 +1,11 @@
 {
-  "name": "Azimjon Kamiljanov | 3D Solar System Developer Portfolio",
+  "name": "Azimjon Kamiljanov",
   "short_name": "Azimjon 3D",
-  "description": "Interactive 3D WebGL Solar System Developer Portfolio featuring 9 planets and autonomous AI platforms",
+  "description": "Azimjon Kamiljanov, AI and full-stack developer (student) in Tashkent. Nine projects shown as a Solar System.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#010106",
-  "theme_color": "#010106",
+  "background_color": "#05070d",
+  "theme_color": "#05070d",
   "icons": [
     {
       "src": "/favicon.svg",

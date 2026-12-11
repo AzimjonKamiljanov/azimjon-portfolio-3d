@@ -1,0 +1,52 @@
+[
+  {
+    "id": "languages",
+    "skills": {
+      "Python": ["Venus", "Earth", "Jupiter", "Pluto"],
+      "JavaScript": ["Mercury"],
+      "TypeScript": ["Saturn"],
+      "Kotlin": ["Neptune"],
+      "Shell": ["Venus", "Pluto"],
+      "GLSL": ["Uranus"]
+    }
+  },
+  {
+    "id": "ai",
+    "skills": {
+      "Gemini Live": ["Earth"],
+      "faster-whisper": ["Earth"],
+      "Ollama": ["Earth"],
+      "chromadb": ["Jupiter"],
+      "MediaPipe": ["Uranus"]
+    }
+  },
+  {
+    "id": "web",
+    "skills": {
+      "Three.js": ["Uranus"],
+      "Next.js": ["Saturn"],
+      "react-three-fiber": ["Saturn"],
+      "Express": ["Mercury"],
+      "Vite": ["Uranus"],
+      "WebSocket": ["Earth"],
+      "python-telegram-bot": ["Mars"]
+    }
+  },
+  {
+    "id": "systems",
+    "skills": {
+      "Docker": ["Mars", "Pluto"],
+      "Cloudflare Workers": ["Uranus"],
+      "Makefile": ["Venus"],
+      "aiosqlite": ["Mars"],
+      "sql.js": ["Mercury"]
+    }
+  },
+  {
+    "id": "security",
+    "skills": {
+      "bcryptjs": ["Mercury"],
+      "express-session": ["Mercury"]
+    }
+  }
+]

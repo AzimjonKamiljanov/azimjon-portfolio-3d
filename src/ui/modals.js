@@ -76,14 +76,14 @@ function trapFocus(modalElement) {
       previousActiveElement &&
       typeof previousActiveElement.focus === "function"
     ) {
-      previousActiveElement.focus();
+      previousActiveElement.focus({ preventScroll: true });
     }
   };
 
   return activeTrapCleanup;
 }
 
-export function initModals({ onReturnToOrbit }) {
+export function initModals({ onOpen, onReturnToOrbit }) {
   const infoPanel = document.getElementById("info-panel");
   const modalClose = document.getElementById("modal-close");
   const backBtn = document.getElementById("back-button");
@@ -130,13 +130,14 @@ export function initModals({ onReturnToOrbit }) {
     if (infoContent) {
       // Render multi-line content cleanly
       const text = view.content || view.desc || "";
-      infoContent.innerHTML = text
-        .split("\n\n")
-        .map(
-          (para) =>
-            `<p class="info-content-para">${para.replace(/\n/g, "<br>")}</p>`,
-        )
-        .join("");
+      infoContent.replaceChildren(
+        ...text.split("\n\n").map((para) => {
+          const p = document.createElement("p");
+          p.className = "info-content-para";
+          p.textContent = para;
+          return p;
+        }),
+      );
     }
 
     // Tags
@@ -146,7 +147,7 @@ export function initModals({ onReturnToOrbit }) {
       tags.forEach((tag) => {
         const span = document.createElement("span");
         span.className = "tag";
-        span.textContent = tag.startsWith("#") ? tag : `#${tag}`;
+        span.textContent = tag;
         infoTags.appendChild(span);
       });
     }
@@ -210,6 +211,7 @@ export function initModals({ onReturnToOrbit }) {
   function openInfoModal(objData) {
     if (!infoPanel) return;
     currentOpenObject = objData;
+    onOpen?.(objData.id);
     playUiOpen();
     renderObject(objData);
 
@@ -228,15 +230,16 @@ export function initModals({ onReturnToOrbit }) {
     infoPanel.classList.add("hidden");
     setAriaHiddenOnBackground(false);
 
+    currentOpenObject = null;
+
+    // Before focus goes back: what had it may be hidden until the view returns.
+    if (typeof onReturnToOrbit === "function") {
+      onReturnToOrbit();
+    }
     if (activeTrapCleanup) {
       activeTrapCleanup();
       activeTrapCleanup = null;
     }
-
-    if (typeof onReturnToOrbit === "function") {
-      onReturnToOrbit();
-    }
-    currentOpenObject = null;
   }
 
   if (modalClose) {

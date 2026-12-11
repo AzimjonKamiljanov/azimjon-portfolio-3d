@@ -5,17 +5,22 @@
  */
 
 import * as THREE from "three";
-import gsap from "gsap";
 
 import { initScene } from "./setup.js";
 import { initPostprocessing } from "./postprocessing.js";
-import { initControls, resetToOverview } from "../input/controls.js";
+import {
+  initControls,
+  resetToOverview,
+  stopCamera,
+} from "../input/controls.js";
 import { initRaycaster } from "../input/raycaster.js";
 import { initGestureControl } from "../input/gestures.js";
 import { initSun } from "../bodies/sun.js";
 import { initPlanets } from "../bodies/planets.js";
 import { initAsteroidBelt } from "../bodies/asteroids.js";
 import { initStarfield } from "../bodies/starfield.js";
+import { glowTexture } from "../bodies/earth.js";
+import { createHeroView } from "./views.js";
 import { initPlanetLabels } from "../ui/labels.js";
 
 /**
@@ -34,17 +39,24 @@ export function bootScene(ui) {
   const interactableObjects = [];
   const textureLoader = new THREE.TextureLoader();
 
-  const { sun, update: updateSun } = initSun(
-    scene,
-    textureLoader,
-    interactableObjects,
-  );
+  const {
+    sun,
+    prominenceMesh,
+    update: updateSun,
+  } = initSun(scene, textureLoader, interactableObjects);
   const {
     planetMeshes,
     moonMesh,
+    earth,
+    beacon,
+    orbitLines,
+    earthRotationFacing,
     update: updatePlanets,
-  } = initPlanets(scene, textureLoader, interactableObjects);
-  const { update: updateAsteroids } = initAsteroidBelt(scene);
+  } = initPlanets(scene, textureLoader, interactableObjects, () => {
+    document.getElementById("canvas-container").classList.add("is-ready");
+  });
+  const { asteroidBeltGroup, update: updateAsteroids } =
+    initAsteroidBelt(scene);
   const { update: updateStarfield } = initStarfield(scene);
   // The scene is the Solar System and nothing else.
   //
@@ -78,12 +90,91 @@ export function bootScene(ui) {
     resetToOverview(camera, controls, () => raycasterController.clearTarget());
   }
 
+  // Seen from beside Earth the Sun is a glow behind the limb. The system
+  // view's corona, sized to be visible from far away, would fill the screen.
+  const sunrise = [
+    [62, true, 1],
+    [34, false, 0.5], // spills over the limb, as it would in a lens
+  ].map(([size, depthTest, opacity]) => {
+    const glow = new THREE.Sprite(
+      new THREE.SpriteMaterial({
+        map: glowTexture([
+          [0, "rgba(255,244,222,1)"],
+          [0.02, "rgba(255,226,176,.85)"],
+          [0.055, "rgba(255,190,112,.4)"],
+          [0.13, "rgba(255,160,80,.15)"],
+          [0.36, "rgba(255,130,55,.045)"],
+          [1, "rgba(0,0,0,0)"],
+        ]),
+        blending: THREE.AdditiveBlending,
+        transparent: true,
+        depthWrite: false,
+        depthTest,
+        opacity,
+      }),
+    );
+    glow.scale.setScalar(size);
+    glow.raycast = () => {};
+    glow.visible = false;
+    scene.add(glow);
+    return glow;
+  });
+
+  const reducedMotion = window.matchMedia(
+    "(prefers-reduced-motion: reduce)",
+  ).matches;
+  const cityLabel = document.createElement("span");
+  cityLabel.className = "city-label";
+  cityLabel.setAttribute("aria-hidden", "true");
+  document.getElementById("canvas-container").append(cityLabel);
+  const beaconAt = new THREE.Vector3();
+
+  function placeCityLabel() {
+    beacon.getWorldPosition(beaconAt).project(camera);
+    const x = ((beaconAt.x + 1) / 2) * window.innerWidth;
+    const y = ((1 - beaconAt.y) / 2) * window.innerHeight;
+    cityLabel.style.translate = `${x.toFixed(1)}px ${y.toFixed(1)}px`;
+  }
+
+  const showSunrise = (on) => {
+    for (const glow of sunrise) glow.visible = on;
+    // Bloom is there for the Sun itself; over city lights it is a smear.
+    bloomPass.enabled = !on;
+    cityLabel.hidden = !on;
+  };
+  const hero = createHeroView({
+    camera,
+    controls,
+    earth,
+    earthRotationFacing,
+    hidden: [
+      sun,
+      prominenceMesh,
+      moonMesh,
+      asteroidBeltGroup,
+      ...orbitLines,
+      ...planetMeshes.map(({ mesh }) => mesh).filter((mesh) => mesh !== earth),
+    ],
+    reducedMotion,
+    onLeave: () => showSunrise(false),
+  });
+
+  function goHero(instant) {
+    raycasterController.clearTarget();
+    stopCamera(camera, controls);
+    showSunrise(true);
+    hero.enter(instant);
+  }
+
+  // Motion nobody asked for stops under "reduce motion" and the pause button.
+  let still = reducedMotion;
   let orbitSpeed = 1;
   let isTimeFrozen = false;
   let savedOrbitSpeed = 1;
 
   initGestureControl({
     onOrbit: (deltaX, deltaY) => {
+      ui.explore();
       const rotSpeed = 0.005;
       controls.object.position.applyAxisAngle(
         new THREE.Vector3(0, 1, 0),
@@ -95,6 +186,7 @@ export function bootScene(ui) {
       controls.update();
     },
     onZoom: (delta) => {
+      ui.explore();
       const zoomSpeed = 0.5;
       camera.position.addScaledVector(
         camera.getWorldDirection(new THREE.Vector3()),
@@ -111,8 +203,7 @@ export function bootScene(ui) {
       return raycasterController.raycastAt(normX, normY);
     },
     onOverview: () => {
-      ui.closeAll();
-      goOverview();
+      ui.overview();
     },
     onFreezeToggle: () => {
       isTimeFrozen = !isTimeFrozen;
@@ -133,8 +224,7 @@ export function bootScene(ui) {
         camera.position.addScaledVector(zoomDir, 35);
         controls.update();
       } else {
-        ui.closeAll();
-        goOverview();
+        ui.overview();
       }
     },
     onSpeedBoostToggle: () => {
@@ -162,7 +252,7 @@ export function bootScene(ui) {
     // mouse or the Escape key, which defeated the point of hand control.
     onBack: () => {
       // Nothing is layered over the scene, so "back" means back to the system.
-      if (!ui.back()) goOverview();
+      if (!ui.back()) ui.overview();
     },
 
     // Scrolls the topmost scrollable panel, so long lists are reachable without
@@ -175,6 +265,7 @@ export function bootScene(ui) {
     // Two-hand roll orbits the camera horizontally; the gesture layer has
     // already unwrapped the angle, so this is a plain delta.
     onRoll: (deltaAngle) => {
+      ui.explore();
       controls.object.position.applyAxisAngle(
         new THREE.Vector3(0, 1, 0),
         deltaAngle,
@@ -239,35 +330,6 @@ export function bootScene(ui) {
     );
   }
 
-  function startInitialDive() {
-    const isMobile = window.innerWidth < 768;
-    const finalPos = isMobile
-      ? { x: 0, y: 225, z: 235 }
-      : { x: 0, y: 165, z: 195 };
-
-    const prefersReducedMotion =
-      typeof window !== "undefined" &&
-      window.matchMedia &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-    if (prefersReducedMotion) {
-      camera.position.set(finalPos.x, finalPos.y, finalPos.z);
-      controls.update();
-      return;
-    }
-
-    gsap.to(camera.position, {
-      x: finalPos.x,
-      y: finalPos.y,
-      z: finalPos.z,
-      duration: 2.4,
-      ease: "power2.out",
-      onUpdate: () => {
-        controls.update();
-      },
-    });
-  }
-
   // 10. Window Event Handlers
   function onWindowResize() {
     camera.aspect = window.innerWidth / window.innerHeight;
@@ -287,6 +349,7 @@ export function bootScene(ui) {
     // time the window resized.
     renderer.recomputePixelRatio();
 
+    hero.resize();
     composer.setSize(window.innerWidth, window.innerHeight);
     if (bloomPass) {
       // Same half-resolution rule as at startup; see postprocessing.js for why.
@@ -324,6 +387,12 @@ export function bootScene(ui) {
     onSelect: ui.select,
   });
 
+  function refreshText() {
+    planetLabels.refreshText();
+    cityLabel.textContent = ui.cityName();
+  }
+  refreshText();
+
   let isPageVisible = !document.hidden;
   document.addEventListener("visibilitychange", () => {
     isPageVisible = !document.hidden;
@@ -334,29 +403,33 @@ export function bootScene(ui) {
   function animate() {
     requestAnimationFrame(animate);
 
-    if (!isPageVisible) return;
+    // Nothing to draw for a hidden tab, or once the opening view has been
+    // scrolled off the screen.
+    if (!isPageVisible || window.scrollY > window.innerHeight) return;
 
     const delta = Math.min(clock.getDelta(), 0.1);
     const elapsedTime = clock.getElapsedTime();
 
-    controls.update();
+    if (!hero.update(elapsedTime, delta)) controls.update();
 
     // Update Celestial Bodies
     updateSun(elapsedTime, camera);
     // The camera flies to where a body was when it was picked, so the orbits
     // hold while one is selected; otherwise it drifts out of the frame.
-    const planetSpeed = raycasterController.hasTarget() ? 0 : orbitSpeed;
-    updatePlanets(elapsedTime, delta, planetSpeed);
-    updateAsteroids(elapsedTime, delta, orbitSpeed);
+    const holding = hero.isActive() || raycasterController.hasTarget();
+    const planetSpeed = holding || still ? 0 : orbitSpeed;
+    updatePlanets(elapsedTime, still ? 0 : delta, planetSpeed, hero.isActive());
+    updateAsteroids(elapsedTime, still ? 0 : delta, orbitSpeed);
     updateStarfield(elapsedTime, delta);
 
     composer.render();
-    planetLabels.update();
+    if (hero.isActive()) placeCityLabel();
+    else planetLabels.update();
   }
 
   animate();
 
-  startInitialDive();
+  goHero(true);
 
   function disposeSolarEngine() {
     if (scene) {
@@ -395,7 +468,14 @@ export function bootScene(ui) {
     focus,
     getObject,
     goOverview,
-    refreshText: () => planetLabels.refreshText(),
+    goHero,
+    setStill: (value) => {
+      still = value || reducedMotion;
+      hero.setStill(value);
+    },
+    /** The beacon at Tashkent carries the assistant's presence, if public. */
+    setBeacon: (color) => beacon.material.color.set(color ?? 0xffbd47),
+    refreshText,
     setOrbitSpeed: (speed) => {
       orbitSpeed = speed;
     },

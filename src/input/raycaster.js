@@ -160,7 +160,7 @@ export function initRaycaster(
     }
 
     if (!isMobile) {
-      // The panel covers the left of the screen. Move the view along the
+      // The panel covers the right of the screen. Move the view along the
       // camera's own right axis so the body lands in the middle of the rest.
       const view = finalTargetPos.clone().sub(finalCamPos);
       const distance = view.length();
@@ -169,7 +169,7 @@ export function initRaycaster(
         distance *
         Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2) *
         camera.aspect;
-      const shift = right.multiplyScalar(-halfWidth * PANEL_CLEARANCE);
+      const shift = right.multiplyScalar(halfWidth * PANEL_CLEARANCE);
       finalCamPos.add(shift);
       finalTargetPos.add(shift);
     } else {

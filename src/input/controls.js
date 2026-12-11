@@ -1,6 +1,8 @@
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import gsap from "gsap";
 
+const MIN_DISTANCE = 12;
+
 let activeCameraTween = null;
 let initialDiveTween = null;
 let isAnimating = false;
@@ -11,11 +13,20 @@ export function initControls(camera, renderer) {
   controls.dampingFactor = 0.05;
   controls.rotateSpeed = 0.8;
   controls.maxDistance = 550;
-  controls.minDistance = 12;
+  controls.minDistance = MIN_DISTANCE;
   controls.enablePan = false;
   controls.target.set(0, 0, 0);
 
   return controls;
+}
+
+/** Cancels whatever flight is under way. */
+export function stopCamera(camera, controls) {
+  gsap.killTweensOf(camera.position);
+  gsap.killTweensOf(controls.target);
+  activeCameraTween?.kill();
+  activeCameraTween = null;
+  isAnimating = false;
 }
 
 export function animateCamera(
@@ -36,6 +47,10 @@ export function animateCamera(
     activeCameraTween.kill();
     activeCameraTween = null;
   }
+
+  // The opening view gives the camera up when it hears this.
+  controls.dispatchEvent({ type: "flight" });
+  controls.minDistance = 0.5;
 
   isAnimating = true;
   const startCam = camera.position.clone();
@@ -66,6 +81,10 @@ export function animateCamera(
     },
     onComplete: () => {
       isAnimating = false;
+      controls.minDistance = Math.min(
+        MIN_DISTANCE,
+        camera.position.distanceTo(controls.target),
+      );
       activeCameraTween = null;
       if (typeof onCompleteCallback === "function") {
         onCompleteCallback();

@@ -61,13 +61,8 @@ export function setLanguage(requestedLang) {
 
   // 2. Header and Controls
   const uiTexts = translations.ui[lang] || translations.ui.uz;
-  const brandTitleEl = document.querySelector(".brand-title");
-  if (brandTitleEl) brandTitleEl.innerText = uiTexts.brandTitle;
-
-  const brandSubtitleEl = document.querySelector(".brand-subtitle");
-  if (brandSubtitleEl) {
-    brandSubtitleEl.innerText = uiTexts.brandSubtitle;
-  }
+  const cinematicText = document.getElementById("cinematic-toggle-text");
+  if (cinematicText) cinematicText.innerText = uiTexts.cinematicBtn;
 
   const overviewBtnText = document.getElementById("overview-btn-text");
   if (overviewBtnText) overviewBtnText.innerText = uiTexts.overviewBtn;
@@ -99,18 +94,6 @@ export function setLanguage(requestedLang) {
   const backButtonEl = document.getElementById("back-button");
   if (backButtonEl) backButtonEl.innerText = uiTexts.returnToOrbit;
 
-  const controlHintsText = document.getElementById("control-hints-text");
-  if (controlHintsText) controlHintsText.innerText = uiTexts.controlHints;
-
-  const preloaderTitleEl = document.getElementById("preloader-title");
-  if (preloaderTitleEl) preloaderTitleEl.innerText = uiTexts.preloaderTitle;
-
-  const preloaderSubEl = document.getElementById("preloader-sub");
-  if (preloaderSubEl) preloaderSubEl.innerText = uiTexts.preloaderSub;
-
-  const preloaderStatusEl = document.getElementById("preloader-status");
-  if (preloaderStatusEl) preloaderStatusEl.innerText = uiTexts.preloaderStatus;
-
   const intro = uiTexts.intro;
   const introTexts = {
     "intro-role": intro.role,
@@ -123,33 +106,6 @@ export function setLanguage(requestedLang) {
     const element = document.getElementById(id);
     if (element) element.textContent = text;
   }
-  document
-    .getElementById("intro-close-btn")
-    ?.setAttribute("aria-label", intro.close);
-
-  // Bottom Navigation Labels
-  const navMap = {
-    sun: uiTexts.nav.sun,
-    Mercury: uiTexts.nav.mercury,
-    Venus: uiTexts.nav.venus,
-    Earth: uiTexts.nav.earth,
-    moon: uiTexts.nav.moon,
-    Mars: uiTexts.nav.mars,
-    Jupiter: uiTexts.nav.jupiter,
-    Saturn: uiTexts.nav.saturn,
-    Uranus: uiTexts.nav.uranus,
-    Neptune: uiTexts.nav.neptune,
-    Pluto: uiTexts.nav.pluto,
-  };
-
-  document.querySelectorAll("#nav-container .nav-btn").forEach((btn) => {
-    const target = btn.getAttribute("data-target");
-    const labelEl = btn.querySelector(".label");
-    if (labelEl && navMap[target]) {
-      labelEl.innerText = navMap[target];
-    }
-  });
-
   // Catalog modal headings
   const catalogBadgeEl = document.querySelector("#catalog-modal .badge-tag");
   if (catalogBadgeEl) catalogBadgeEl.innerText = uiTexts.catalogBadge;
