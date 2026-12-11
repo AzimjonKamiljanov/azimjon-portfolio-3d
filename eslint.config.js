@@ -136,15 +136,4 @@ export default [
       "no-console": "off",
     },
   },
-
-  // React snippet components are reference material, not part of the bundle.
-  {
-    files: ["components/**/*.jsx"],
-    languageOptions: {
-      ecmaVersion: 2024,
-      sourceType: "module",
-      parserOptions: { ecmaFeatures: { jsx: true } },
-      globals: { ...globals.browser },
-    },
-  },
 ];
