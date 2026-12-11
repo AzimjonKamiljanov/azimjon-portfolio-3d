@@ -31,6 +31,8 @@ const BUDGETS = [
   { name: "gsap", pattern: /^gsap-.*\.js$/, maxGzipKb: 32 },
   { name: "i18n", pattern: /^i18n-.*\.js$/, maxGzipKb: 34 },
   { name: "css", pattern: /^main-.*\.css$/, maxGzipKb: 38 },
+  // The scene, loaded after first paint (src/scene/boot.js).
+  { name: "scene", pattern: /^boot-.*\.js$/, maxGzipKb: 40 },
 ];
 
 // Everything the browser must fetch before the scene can start. The MediaPipe
