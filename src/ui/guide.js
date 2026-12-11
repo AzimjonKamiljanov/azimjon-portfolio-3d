@@ -65,7 +65,7 @@ function trapFocus(modalElement) {
       previousActiveElement &&
       typeof previousActiveElement.focus === "function"
     ) {
-      previousActiveElement.focus();
+      previousActiveElement.focus({ preventScroll: true });
     }
   };
 
@@ -215,7 +215,7 @@ export function initGuide() {
         hideGuide();
       }
     } else if (
-      (e.key === "h" || e.key === "H" || e.key === "?") &&
+      e.key === "?" &&
       !isInputActive &&
       !e.ctrlKey &&
       !e.metaKey &&

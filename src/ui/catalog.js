@@ -76,7 +76,7 @@ function trapFocus(modalElement) {
       previousActiveElement &&
       typeof previousActiveElement.focus === "function"
     ) {
-      previousActiveElement.focus();
+      previousActiveElement.focus({ preventScroll: true });
     }
   };
 
@@ -92,11 +92,11 @@ export function initCatalog({ onSelectTarget }) {
   const emptyState = document.getElementById("catalog-empty-state");
   const catalogGrid = document.getElementById("catalog-planets-grid");
 
-  // The "all" count used to be written into the markup by hand, so it still
-  // claimed 28 after the catalogue was cut to the repositories that actually
-  // exist. Deriving it from the data is the only way it stays true.
+  // The Sun is the profile, not a project.
+  const projects = projectsData.filter((p) => p.id !== "sun");
+
   const allCount = document.getElementById("cat-count-all");
-  if (allCount) allCount.textContent = `(${projectsData.length})`;
+  if (allCount) allCount.textContent = `(${projects.length})`;
 
   let currentLanguage = "uz";
   let currentCategory = "all";
@@ -109,7 +109,7 @@ export function initCatalog({ onSelectTarget }) {
     const lang = currentLanguage;
     const q = searchQuery.toLowerCase().trim();
 
-    const filtered = projectsData.filter((proj) => {
+    const filtered = projects.filter((proj) => {
       // Category check
       if (currentCategory !== "all") {
         if (!proj.categories || !proj.categories.includes(currentCategory)) {
@@ -167,7 +167,7 @@ export function initCatalog({ onSelectTarget }) {
         tools: "Used Tools & Open-Source Systems (Attributed to Authors)",
       },
       ru: {
-        mine: "Авторские Проекты (Азимжон Камильджанов)",
+        mine: "Авторские Проекты (Азимжон Камилжанов)",
         tools: "Используемые Инструменты и Open-Source (С указанием авторов)",
       },
     };
@@ -183,20 +183,18 @@ export function initCatalog({ onSelectTarget }) {
         ? `<div class="card-attribution"><span class="author-badge">${authorLabel}: ${proj.originalAuthor}</span></div>`
         : "";
 
-      const tagsHtml = (tr.tags || [])
-        .map((t) => `<span>#${t}</span>`)
-        .join("");
+      const tagsHtml = (tr.tags || []).map((t) => `<span>${t}</span>`).join("");
       const privateLabel = PRIVATE_LABELS[lang] || PRIVATE_LABELS.uz;
       const linkHtml = proj.link
-        ? `<a href="${proj.link}" target="_blank" rel="noopener noreferrer" class="card-link" onclick="event.stopPropagation();">${proj.linkText?.[lang] || "GitHub Repo →"}</a>`
+        ? `<a href="${proj.link}" target="_blank" rel="noopener noreferrer" class="card-link">${proj.linkText?.[lang] || "GitHub Repo →"}</a>`
         : `<span class="card-link card-link-private">${privateLabel}</span>`;
 
       return `
-                <div class="catalog-card" ${targetAttr} data-categories="${cats}" tabindex="0" role="button" aria-label="${tr.title}">
+                <div class="catalog-card" ${targetAttr} data-categories="${cats}">
                     <div class="card-header">
                         <span class="card-icon"><span class="planet-orb orb-${(proj.id || "default").toLowerCase()}"></span></span>
                         <div>
-                            <h3>${tr.title}</h3>
+                            <h4><button type="button" class="card-open">${tr.title}</button></h4>
                             <span class="card-type">${tr.badge || "Loyiha"}</span>
                         </div>
                     </div>
@@ -212,37 +210,31 @@ export function initCatalog({ onSelectTarget }) {
 
     if (myProjects.length > 0) {
       html += `<div class="catalog-section-header personal-section">
-                <h4>${currentSectionTitles.mine} (${myProjects.length})</h4>
+                <h3>${currentSectionTitles.mine} (${myProjects.length})</h3>
             </div>`;
       html += myProjects.map(renderCard).join("");
     }
 
     if (toolsAndOpenSource.length > 0) {
       html += `<div class="catalog-section-header tools-section">
-                <h4>${currentSectionTitles.tools} (${toolsAndOpenSource.length})</h4>
+                <h3>${currentSectionTitles.tools} (${toolsAndOpenSource.length})</h3>
             </div>`;
       html += toolsAndOpenSource.map(renderCard).join("");
     }
 
     catalogGrid.innerHTML = html;
 
-    // Attach click handlers to cards
-    const cards = catalogGrid.querySelectorAll(".catalog-card");
-    cards.forEach((card) => {
-      function handleSelect() {
+    // The whole card is a pointer target; its title button is the keyboard one
+    // and reaches this handler by bubbling. A link inside the card is its own
+    // thing and must be left alone.
+    catalogGrid.querySelectorAll(".catalog-card").forEach((card) => {
+      card.addEventListener("click", (e) => {
+        if (e.target.closest("a")) return;
         playUiClick();
         const target = card.getAttribute("data-target");
         if (target && typeof onSelectTarget === "function") {
           closeCatalog();
           onSelectTarget(target);
-        }
-      }
-
-      card.addEventListener("click", handleSelect);
-      card.addEventListener("keydown", (e) => {
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          handleSelect();
         }
       });
     });

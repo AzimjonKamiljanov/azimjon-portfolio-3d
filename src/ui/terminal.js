@@ -84,7 +84,6 @@ export function renderMoonTerminal(currentLang = "uz", overrideTexts = null) {
                     <span class="terminal-prompt">CYBER_UPLINK://</span>
                     <a href="https://t.me/CyberAgentNexus" target="_blank" rel="noopener noreferrer" class="terminal-channel" title="Telegram Botda Ochish">@CyberAgentNexus</a>
                 </div>
-                <span class="terminal-status-pill">${termTexts.statusOnline || "ONLINE"}</span>
             </div>
             
             <p class="terminal-intro">${termTexts.intro || "Moon Direct AI & Telegram Uplink Terminal"}</p>
@@ -106,7 +105,7 @@ export function renderMoonTerminal(currentLang = "uz", overrideTexts = null) {
                     <label for="terminal-name">${termTexts.nameLabel || "F.I.SH / ISMINGIZ"}</label>
                     <div class="input-glow-wrap">
                         <span class="input-prefix"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>
-                        <input type="text" id="terminal-name" placeholder="${termTexts.namePlaceholder || "Ismingiz..."}" maxlength="60" required autocomplete="name" value="${prevName}">
+                        <input type="text" id="terminal-name" placeholder="${termTexts.namePlaceholder || "Ismingiz..."}" maxlength="60" required autocomplete="name">
                     </div>
                 </div>
 
@@ -119,14 +118,14 @@ export function renderMoonTerminal(currentLang = "uz", overrideTexts = null) {
                     </div>
                     <div class="input-glow-wrap">
                         <span class="input-prefix" id="terminal-contact-prefix">${contactPrefix}</span>
-                        <input type="text" id="terminal-contact" placeholder="${contactPlaceholder}" maxlength="80" required value="${prevContact}">
+                        <input type="text" id="terminal-contact" placeholder="${contactPlaceholder}" maxlength="80" required>
                     </div>
                 </div>
 
                 <div class="terminal-field">
                     <label for="terminal-message">${termTexts.messageLabel || "XABAR MATNI"}</label>
                     <div class="input-glow-wrap textarea-wrap">
-                        <textarea id="terminal-message" rows="3" placeholder="${termTexts.messagePlaceholder || "Xabaringizni yozing..."}" maxlength="1000" required>${prevMsg}</textarea>
+                        <textarea id="terminal-message" rows="3" placeholder="${termTexts.messagePlaceholder || "Xabaringizni yozing..."}" maxlength="1000" required></textarea>
                         <div class="char-counter"><span id="char-count">${prevMsg.length}</span>/1000</div>
                     </div>
                 </div>
@@ -169,6 +168,12 @@ export function renderMoonTerminal(currentLang = "uz", overrideTexts = null) {
             </div>
         </div>
     `;
+
+  // Set as properties, never as markup: a quote typed by the visitor would
+  // otherwise end the attribute.
+  document.getElementById("terminal-name").value = prevName;
+  document.getElementById("terminal-contact").value = prevContact;
+  document.getElementById("terminal-message").value = prevMsg;
 
   // Type tab switcher
   container.querySelectorAll(".type-tab").forEach((tab) => {
