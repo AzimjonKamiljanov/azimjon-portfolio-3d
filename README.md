@@ -41,7 +41,9 @@ An interactive, high-performance 3D WebGL Solar System portfolio showcasing AI e
   visitor — fixed thresholds cannot suit every webcam, room and arm reach.
 
 - **🎬 Cinematic Autopilot Tour Mode:** Smooth Bézier camera transitions guiding visitors sequentially through the Sun, the eight planets, Pluto and the Moon with floating telemetry HUD and playback controls.
-- **💬 Direct Contact Terminal (The Moon):** In-scene cyber terminal that transmits messages to a Telegram bot, protected by a honeypot, a Cloudflare edge rate limiter, and — when configured — a Cloudflare Turnstile challenge. The challenge is driven entirely at runtime from `GET /api/config`, so the widget and the Worker's verification can never disagree about whether it is active.
+- **💬 Direct Contact Terminal (The Moon):** In-scene cyber terminal protected by a honeypot, a Cloudflare edge rate limiter, and — when configured — a Cloudflare Turnstile challenge. Messages are stored first in a Durable Object queue (so none is lost while the owner is offline) and, when Telegram secrets exist, also pushed to the owner's Telegram bot. The challenge is driven entirely at runtime from `GET /api/config`, so the widget and the Worker's verification can never disagree about whether it is active.
+- **🤖 AI Assistant (`/api/twin/*`):** A site assistant answering in Uzbek, English and Russian from the site's own public data only, streamed over Server-Sent Events on Workers AI with a daily neuron budget. It opens only when both Turnstile keys and `TWIN_SESSION_SECRET` exist, refuses off-topic requests and cannot take any action. `TWIN_ENABLED=off` closes it without removing a secret.
+- **🟢 Presence Badge:** With `PRESENCE_PUBLIC=on`, visitors see whether the owner's assistant is online, fed by a laptop heartbeat over the authenticated `/internal/agent/*` link (`AGENT_LINK_SECRET`). Off by default.
 - **📄 Clean PDF Resume / CV Download:** Instant high-resolution resume access directly from the header and Sun modal without browser print headers or footers.
 - **🌐 Trilingual Engine:** Full live language switching across Uzbek (UZ), English (EN), and Russian (RU) with 100% state retention.
 - **📱 Responsive & Liquid Glass UI:** Frosted glass HUD docks, 0px horizontal overflow across all viewports from 375px mobile screens to 4K displays.
@@ -82,7 +84,9 @@ An interactive, high-performance 3D WebGL Solar System portfolio showcasing AI e
 │   ├── errors.js            # Centralized client-side error telemetry
 │   └── main.js              # Application entry point
 ├── tests/                   # Vitest unit tests and Playwright E2E test suite
-├── worker.js                # Hardened Cloudflare Worker backend (/api/contact)
+├── worker.js                # Worker entry: routing, security headers, static assets
+├── worker/                  # Worker modules: contact queue (Durable Object), AI assistant,
+│                            #   presence, Turnstile, Telegram, rate limits, CSP reports
 ├── wrangler.jsonc           # Cloudflare Worker configuration (serving ./dist)
 ├── vite.config.js           # Vite 6 configuration with manual chunking
 └── vitest.config.js         # Vitest test configuration
@@ -191,6 +195,10 @@ ENVIRONMENT="dev"
 # Turnstile is optional, but BOTH keys are required together.
 TURNSTILE_SITE_KEY="optional_turnstile_public_site_key"
 TURNSTILE_SECRET_KEY="optional_turnstile_secret_key"
+
+# Optional features (each stays off until its secret exists)
+TWIN_SESSION_SECRET="at_least_32_random_characters"  # AI assistant
+AGENT_LINK_SECRET="at_least_32_random_characters"    # laptop link / presence
 ```
 
 > **On Turnstile:** the Worker treats the challenge as active only when it
@@ -209,14 +217,17 @@ npx wrangler secret put TELEGRAM_BOT_TOKEN
 npx wrangler secret put TELEGRAM_CHAT_ID
 npx wrangler secret put TURNSTILE_SITE_KEY
 npx wrangler secret put TURNSTILE_SECRET_KEY
+npx wrangler secret put TWIN_SESSION_SECRET   # optional: opens the AI assistant
+npx wrangler secret put AGENT_LINK_SECRET     # optional: laptop link and presence
 
 # Deploy to Cloudflare
 npm run deploy
 ```
 
 No credential belongs in this repository. The Worker reads every value
-from `env` at request time with no fallback defaults - a missing one
-returns 500 rather than quietly using something hardcoded. See
+from `env` at request time with no fallback defaults: a missing optional
+secret leaves its feature off, and nothing is ever quietly hardcoded. Without
+Telegram secrets, contact messages still reach the Durable Object queue. See
 [SECURITY.md](SECURITY.md) for the reporting process.
 
 ---
