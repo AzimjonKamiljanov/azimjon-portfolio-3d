@@ -319,6 +319,10 @@ initIntro({
 
 window.__solarEngine = { focusTargetById: select, catalog, modals };
 
+document
+  .getElementById("system-contact")
+  .addEventListener("click", () => select("moon"));
+
 // The site opens on the planets. A link into the text, and a browser without
 // scripts or WebGL, still get the opening page.
 if (!window.location.hash) {

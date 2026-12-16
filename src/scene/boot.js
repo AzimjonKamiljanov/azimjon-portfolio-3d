@@ -474,6 +474,7 @@ export function bootScene(ui, { overview = false } = {}) {
     camera.position.set(0, 165, 195);
     controls.target.set(0, 0, 0);
     controls.update();
+    showSunrise(false);
   } else {
     goHero(true);
   }

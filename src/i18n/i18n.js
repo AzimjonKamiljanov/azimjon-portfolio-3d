@@ -98,6 +98,8 @@ export function setLanguage(requestedLang) {
   const introTexts = {
     "intro-role": intro.role,
     "system-role": intro.role,
+    "system-contact": intro.contact,
+    "system-cv": intro.cv,
     "intro-lead": intro.lead,
     "intro-projects-btn": intro.projects,
     "intro-cv-link": intro.cv,

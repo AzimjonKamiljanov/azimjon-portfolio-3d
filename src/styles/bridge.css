@@ -1381,27 +1381,48 @@ body.cinematic-active :is(.bar, .rail, .scrim) {
   letter-spacing: -0.02em;
 }
 
-.system-role {
+.system-id {
   position: fixed;
   top: 76px;
   left: var(--edge);
   z-index: 1;
-  max-width: 16em;
-  margin: 0;
-  color: var(--text-2);
-  font: 300 clamp(0.95rem, 0.8rem + 0.7vw, 1.35rem) / 1.45 var(--font-display);
-  letter-spacing: -0.01em;
+  max-width: 22em;
   pointer-events: none;
 }
 
-html:not([data-view="system"]) .system-role,
-body.cinematic-active .system-role,
-html.no-webgl .system-role {
+.system-name {
+  margin: 0 0 6px;
+  color: var(--text-1);
+  font: 600 clamp(1.05rem, 0.8rem + 1vw, 1.6rem) / 1.25 var(--font-display);
+  letter-spacing: -0.02em;
+}
+
+.system-role {
+  margin: 0 0 14px;
+  color: var(--text-2);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.system-links {
+  display: flex;
+  gap: 8px;
+  margin: 0;
+}
+
+.system-links .cta {
+  pointer-events: auto;
+}
+
+html:not([data-view="system"]) .system-id,
+body.cinematic-active .system-id,
+html.no-webgl .system-id {
   display: none;
 }
 
 @media (max-height: 480px) {
-  .system-role {
+  .system-role,
+  .system-name {
     display: none;
   }
 }
@@ -1464,7 +1485,7 @@ html.no-webgl .system-role {
     display: none;
   }
 
-  .system-role {
+  .system-id {
     top: 68px;
   }
 }
