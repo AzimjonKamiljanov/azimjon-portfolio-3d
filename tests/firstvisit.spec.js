@@ -1,7 +1,8 @@
 import { test, expect } from "@playwright/test";
 import { CANVAS_TIMEOUT, PANEL_TIMEOUT } from "./helpers/timeouts.js";
 
-async function open(page, url = "/") {
+/** The opening text sits behind a hash; a bare "/" opens on the planets. */
+async function open(page, url = "/#about") {
   await page.goto(url);
   await page.waitForSelector("#canvas-container canvas", {
     timeout: CANVAS_TIMEOUT,
@@ -9,6 +10,13 @@ async function open(page, url = "/") {
 }
 
 test.describe("First visit", () => {
+  test("a bare address opens on the planets", async ({ page }) => {
+    await open(page, "/");
+    await expect(page.locator("html")).toHaveAttribute("data-view", "system");
+    await expect(page.locator("#system-role")).toBeVisible();
+    await expect(page.locator("#intro-card")).toBeHidden();
+  });
+
   test("says who this is and does not open the guide by itself", async ({
     page,
   }) => {
@@ -73,7 +81,7 @@ test.describe("First visit", () => {
   });
 
   test("skills name only projects that list them", async ({ page }) => {
-    await open(page, "/?lang=en");
+    await open(page, "/?lang=en#about");
     const groups = page.locator("#skills .skill-group");
     expect(await groups.count()).toBe(5);
     await expect(page.locator("#skills")).toContainText("Cyber Agent");
@@ -85,21 +93,21 @@ test.describe("First visit", () => {
     await page.addInitScript(() =>
       localStorage.setItem("portfolio_lang", "uz"),
     );
-    await open(page, "/?lang=en");
+    await open(page, "/?lang=en#about");
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
     await expect(page.locator("#intro-projects-btn")).toHaveText("Projects");
     await expect(page).toHaveTitle(/developer \(student\)/);
 
     await page.click('button[data-lang="ru"]');
-    await expect(page).toHaveURL(/\?lang=ru$/);
+    await expect(page).toHaveURL(/\?lang=ru#about$/);
     await page.click('button[data-lang="uz"]');
-    await expect(page).toHaveURL(/\/$/);
+    await expect(page).toHaveURL(/\/#about$/);
   });
 
   test("project panels are written in the chosen language", async ({
     page,
   }) => {
-    await open(page, "/?lang=en");
+    await open(page, "/?lang=en#about");
     await page
       .locator('.planet-label[data-target="Mercury"]')
       .dispatchEvent("click");
@@ -116,7 +124,7 @@ test.describe("First visit", () => {
   test("a page opened in English has an English catalogue", async ({
     page,
   }) => {
-    await open(page, "/?lang=en");
+    await open(page, "/?lang=en#about");
     await page.click("#intro-projects-btn");
     // The Sun is the profile, so the first card is the first planet.
     await expect(page.locator(".catalog-card").first()).toContainText(

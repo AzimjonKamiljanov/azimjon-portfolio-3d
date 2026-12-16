@@ -97,6 +97,7 @@ export function setLanguage(requestedLang) {
   const intro = uiTexts.intro;
   const introTexts = {
     "intro-role": intro.role,
+    "system-role": intro.role,
     "intro-lead": intro.lead,
     "intro-projects-btn": intro.projects,
     "intro-cv-link": intro.cv,

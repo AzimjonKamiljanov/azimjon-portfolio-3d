@@ -128,6 +128,56 @@ function createUranusRingTexture() {
   return texture;
 }
 
+/** Lets the cloud bands of a gas world churn. The motion is bounded, so the
+    picture never shears apart however long the tab stays open. */
+function addCloudFlow(material, flow) {
+  material.onBeforeCompile = (shader) => {
+    shader.uniforms.uFlow = flow;
+    shader.fragmentShader = `uniform float uFlow;\n${shader.fragmentShader.replace(
+      "#include <map_fragment>",
+      `vec2 fuv = vMapUv;
+        fuv.x += 0.014 * sin(fuv.y * 38.0) * sin(uFlow * 0.22 + fuv.y * 9.0)
+               + 0.005 * sin(fuv.y * 70.0 + fuv.x * 25.0 + uFlow * 0.7);
+        diffuseColor *= texture2D(map, fuv);`,
+    )}`;
+  };
+}
+
+/** A fading tail behind a planet; it turns with the planet's own orbit. */
+function createTrail(distance, color) {
+  const points = [];
+  const colors = [];
+  const tint = new THREE.Color(color);
+  const SEGMENTS = 64;
+  for (let i = 0; i <= SEGMENTS; i++) {
+    const k = i / SEGMENTS;
+    const angle = k * 1.7;
+    points.push(
+      new THREE.Vector3(
+        Math.cos(angle) * distance,
+        0,
+        Math.sin(angle) * distance,
+      ),
+    );
+    const fade = (1 - k) ** 2;
+    colors.push(tint.r * fade, tint.g * fade, tint.b * fade);
+  }
+  const geometry = new THREE.BufferGeometry().setFromPoints(points);
+  geometry.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
+  const trail = new THREE.Line(
+    geometry,
+    new THREE.LineBasicMaterial({
+      vertexColors: true,
+      transparent: true,
+      opacity: 0.75,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+    }),
+  );
+  trail.raycast = () => {};
+  return trail;
+}
+
 export function initPlanets(
   scene,
   textureLoader,
@@ -241,6 +291,8 @@ export function initPlanets(
   ];
 
   const planetMeshes = [];
+  const flow = { value: 0 };
+  const GAS = ["Venus", "Jupiter", "Saturn", "Uranus", "Neptune"];
   let earth = null;
   let beacon = null;
   const orbitLines = [];
@@ -283,6 +335,10 @@ export function initPlanets(
     orbitGroup.rotation.y = index * 2.39996;
     scene.add(orbitGroup);
 
+    const trail = createTrail(cfg.distance, cfg.color);
+    orbitGroup.add(trail);
+    orbitLines.push(trail);
+
     // 3. Planet sphere geometry & material
     const planetGeo = new THREE.SphereGeometry(
       cfg.radius,
@@ -302,6 +358,11 @@ export function initPlanets(
     const planetMat = cfg.isEarth
       ? createEarthMaterial(textureLoader, onEarthReady)
       : new THREE.MeshStandardMaterial(matOptions);
+
+    if (GAS.includes(cfg.id)) {
+      planetMat.map.wrapS = THREE.RepeatWrapping;
+      addCloudFlow(planetMat, flow);
+    }
 
     const planet = new THREE.Mesh(planetGeo, planetMat);
     planet.position.x = cfg.distance;
@@ -419,7 +480,22 @@ export function initPlanets(
   });
 
   /** `holdEarth` stops the globe turning, so that a place on it stays put. */
-  function update(time, delta, orbitMultiplier = 1, holdEarth = false) {
+  function update(
+    time,
+    delta,
+    orbitMultiplier = 1,
+    holdEarth = false,
+    enlarge = false,
+  ) {
+    flow.value += delta;
+    // From far above, planets at their close-up size are only dots.
+    if (!isTrueScale) {
+      const size = enlarge ? 1.8 : 1;
+      const ease = 1 - Math.exp(-delta * 4);
+      for (const { mesh } of planetMeshes) {
+        mesh.scale.setScalar(mesh.scale.x + (size - mesh.scale.x) * ease);
+      }
+    }
     planetMeshes.forEach((p) => {
       p.orbitGroup.rotation.y += p.speed * delta * 12 * orbitMultiplier;
       if (!(holdEarth && p.mesh === earth)) p.mesh.rotation.y += delta * 0.45;

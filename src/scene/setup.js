@@ -99,7 +99,7 @@ export function initScene() {
   // rather than fixed at load.
   renderer.recomputePixelRatio = () =>
     renderer.setPixelRatio(currentPixelRatio());
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMapping = THREE.NeutralToneMapping;
   renderer.toneMappingExposure = 1.0;
   // Shadows stay off. The Sun PointLight never set castShadow, so the shadow
   // map was configured but never rendered — and a point-light shadow cube for
@@ -117,7 +117,7 @@ export function initScene() {
 
   // Lighting: the Sun does the shading. The ambient term is higher than
   // photographic so that night sides stay readable as planets.
-  const ambientLight = new THREE.AmbientLight(0x8ea0c0, 0.22);
+  const ambientLight = new THREE.AmbientLight(0x9fb0d0, 0.55);
   scene.add(ambientLight);
 
   // Gentler than the real inverse square, which left the outer planets black.

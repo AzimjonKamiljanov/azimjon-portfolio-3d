@@ -3,7 +3,8 @@
  * loaded afterwards from scene/boot.js and reports back through `sceneHooks`.
  */
 
-import "@fontsource-variable/ibm-plex-sans/wdth.css";
+import "@fontsource-variable/onest/wght.css";
+import "@fontsource-variable/unbounded/wght.css";
 
 import { initErrorTracking } from "./errors.js";
 import {
@@ -318,16 +319,24 @@ initIntro({
 
 window.__solarEngine = { focusTargetById: select, catalog, modals };
 
+// The site opens on the planets. A link into the text, and a browser without
+// scripts or WebGL, still get the opening page.
+if (!window.location.hash) {
+  home = "system";
+  setView("system");
+}
+
 async function startScene() {
   const { bootScene } = await import("./scene/boot.js");
-  engine = bootScene(sceneHooks);
+  const startedInOverview = home === "system";
+  engine = bootScene(sceneHooks, { overview: startedInOverview });
   engine.setOrbitSpeed(orbitSpeed);
   engine.setStill(still);
   if (presenceState) engine.setBeacon(PRESENCE_COLORS[presenceState]);
   // The visitor may have moved on while it was loading.
   const selected = modals.getCurrentObject();
   if (selected) engine.focus(selected.id);
-  else if (home === "system") engine.goOverview();
+  else if (home === "system" && !startedInOverview) engine.goOverview();
   Object.assign(window.__solarEngine, engine, {
     resetToOverview: engine.goOverview,
   });
@@ -359,6 +368,8 @@ requestAnimationFrame(() =>
     startScene().catch((error) => {
       console.warn("The 3D scene is off:", error);
       root.classList.add("no-webgl");
+      home = "hero";
+      setView("hero");
     });
   }),
 );

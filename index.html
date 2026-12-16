@@ -87,8 +87,15 @@
 
     <header id="brand-header" class="bar">
         <a class="mark" id="home-link" href="#main-content" aria-label="Azimjon Kamiljanov">
-            <svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="12.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4.5 21.5A12.2 12.2 0 0 1 4.5 6.5C9 9 11 11.5 11 14s-2 5-6.5 7.5Z" fill="currentColor" opacity=".28"/><circle class="mark-dot" cx="17" cy="10.5" r="2.4"/></svg>
-            <span class="mark-text">azimjon.dev</span>
+            <svg class="wordmark" viewBox="-3 -4 140 28" aria-hidden="true">
+                <g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M0 20 8 0l8 20M22 0h13L22 20h13M42 0v20M49 20V0l9 12 9-12v20M84 0v14a6 6 0 0 1-11.6 2M119 20V0l14 20V0"/>
+                    <circle cx="101" cy="10" r="10"/>
+                </g>
+                <ellipse class="mark-orbit" cx="101" cy="10" rx="16" ry="4.6" transform="rotate(-22 101 10)" fill="none" stroke-width="1.2"/>
+                <circle class="mark-dot" cx="101" cy="10" r="3.6"/>
+                <circle class="mark-dot" cx="8" cy="14" r="2"/>
+            </svg>
         </a>
         <nav class="bar-nav" data-i18n-label="navLabel" aria-label="Asosiy">
             <button type="button" id="home-btn" class="bar-link" data-i18n="home">Bosh sahifa</button>
@@ -128,6 +135,7 @@
             <div class="backdrop" aria-hidden="true"></div>
         </div>
         <div class="scrim" aria-hidden="true"></div>
+        <p class="system-role" id="system-role">AI va full-stack dasturchi (talaba), Toshkent</p>
 
         <div class="stage">
             <section id="intro-card" class="hero" aria-labelledby="intro-name">

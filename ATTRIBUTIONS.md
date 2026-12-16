@@ -50,7 +50,8 @@ For users with high-bandwidth connections desiring maximum graphical fidelity, 4
 | **Three.js (r187)**         | Ricardo Cabello (Mr.doob) & Three.js Authors | MIT                        | 3D WebGL / WebGPU scene graph, PBR shaders, and postprocessing pipeline    |
 | **@mediapipe/tasks-vision** | Google LLC                                   | Apache 2.0                 | On-device computer vision HandLandmarker ML model & WASM pipeline          |
 | **GSAP (GreenSock)**        | GreenSock Inc.                               | Standard GreenSock License | High-performance camera dives, smooth tweening, and UI transition timeline |
-| **IBM Plex Sans**           | IBM Corp.                                    | SIL Open Font License 1.1  | Interface typography                                                       |
+| **Onest**                   | The Onest Project Authors                    | SIL Open Font License 1.1  | Interface typography                                                       |
+| **Unbounded**               | The Unbounded Project Authors                | SIL Open Font License 1.1  | Display typography                                                         |
 
 ---
 

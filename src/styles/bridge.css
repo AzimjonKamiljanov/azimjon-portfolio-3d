@@ -153,18 +153,17 @@ html:not([data-view="hero"]) .scrim {
   text-decoration: none;
 }
 
-.mark svg {
-  width: 28px;
-  height: 28px;
+.mark .wordmark {
+  width: 150px;
+  height: 30px;
 }
 
 .mark-dot {
   fill: var(--accent);
 }
 
-.mark-text {
-  color: var(--text-2);
-  font-size: 15px;
+.mark-orbit {
+  stroke: var(--accent);
 }
 
 .bar-nav {
@@ -332,10 +331,11 @@ body.cinematic-active .hero {
   margin: 0 0 24px;
   color: var(--text-1);
   font-size: clamp(2.75rem, 1.9rem + 3.3vw, 5rem);
-  font-stretch: 82%;
-  font-weight: 620;
-  letter-spacing: -0.03em;
-  line-height: 0.96;
+  font-family: var(--font-display);
+  font-size: clamp(2.25rem, 1.4rem + 3vw, 4.25rem);
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
 }
 
 .hero-name span {
@@ -958,7 +958,6 @@ body.cinematic-active :is(.bar, .rail, .scrim) {
     padding: 0 12px 0 var(--edge);
   }
 
-  .mark-text,
   .telemetry-toggle-label,
   #overview-btn,
   #tour-toggle-btn {
@@ -1372,4 +1371,122 @@ body.cinematic-active :is(.bar, .rail, .scrim) {
 #info-panel .badge-tag::before,
 #info-panel .badge-tag::after {
   content: none;
+}
+
+/* --- Brand type and the line under the header in the system view ------------- */
+.block-head h2,
+.twin-head h2,
+#info-title {
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
+}
+
+.system-role {
+  position: fixed;
+  top: 76px;
+  left: var(--edge);
+  z-index: 1;
+  max-width: 16em;
+  margin: 0;
+  color: var(--text-2);
+  font: 300 clamp(0.95rem, 0.8rem + 0.7vw, 1.35rem) / 1.45 var(--font-display);
+  letter-spacing: -0.01em;
+  pointer-events: none;
+}
+
+html:not([data-view="system"]) .system-role,
+body.cinematic-active .system-role,
+html.no-webgl .system-role {
+  display: none;
+}
+
+@media (max-height: 480px) {
+  .system-role {
+    display: none;
+  }
+}
+
+@media (max-width: 420px) {
+  .bar {
+    gap: 4px;
+    padding-right: 8px;
+  }
+
+  .mark .wordmark {
+    width: 96px;
+  }
+}
+
+/* --- Phones: the planets stay reachable as a strip under the thumb ----------- */
+@media (max-width: 820px) {
+  html[data-view="system"] .rail {
+    display: block;
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 2;
+    padding: 12px 8px calc(8px + env(safe-area-inset-bottom));
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    pointer-events: auto;
+  }
+
+  html[data-view="system"] .rail ol {
+    flex-direction: row;
+    width: max-content;
+  }
+
+  html[data-view="system"] .rail ol::before {
+    display: none;
+  }
+
+  html[data-view="system"] .rail-item {
+    grid-template: 36px auto / 1fr;
+    justify-items: center;
+    width: 92px;
+    min-height: 0;
+    padding: 0 4px;
+  }
+
+  html[data-view="system"] .rail-item .planet-orb {
+    grid-row: 1;
+    justify-self: center;
+    margin-left: 0;
+  }
+
+  html[data-view="system"] .rail-title {
+    font-size: 11px;
+  }
+
+  html[data-view="system"] .rail-kind {
+    display: none;
+  }
+
+  .system-role {
+    top: 68px;
+  }
+}
+
+@media (max-width: 520px) {
+  .bar #home-btn {
+    display: none;
+  }
+}
+
+@media (max-width: 360px) {
+  .mark .wordmark {
+    width: 80px;
+  }
+
+  .bar .bar-link {
+    padding: 0 4px;
+    font-size: 13px;
+  }
+
+  .bar .lang-btn {
+    min-width: 28px;
+    padding: 0 4px;
+  }
 }
