@@ -51,7 +51,7 @@ export function initPostprocessing(renderer, scene, camera) {
   // what separates a photograph of space from a glow filter.
   const bloomPass = new UnrealBloomPass(
     bloomResolution(window.innerWidth, window.innerHeight),
-    0.72, // strength
+    0.38, // strength
     0.4, // radius
     1.05, // threshold
   );

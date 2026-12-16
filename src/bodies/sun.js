@@ -112,7 +112,7 @@ void main() {
     photoColor = mix(photoColor, vec3(0.92, 0.14, 0.06), chromosphere * 0.75);
 
     // HDR disc emission (> 2.0 so only the Sun blooms in UnrealBloomPass with threshold >= 1.0)
-    photoColor *= 2.45;
+    photoColor *= 1.6;
 
     gl_FragColor = vec4(photoColor, 1.0);
 }

@@ -596,7 +596,9 @@ body.cinematic-active .hero {
   pointer-events: none;
 }
 
-html:not([data-view="system"]) #planet-labels,
+/* The overview stays clean: no names over the planets. The buttons remain in
+   the DOM as the click handle for tests; the catalogue is the visible route. */
+#planet-labels,
 body.cinematic-active #planet-labels,
 body:has(#catalog-modal:not(.hidden)) #planet-labels,
 body:has(#guide-modal-container:not(.hidden)) #planet-labels,
