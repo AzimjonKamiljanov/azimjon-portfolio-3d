@@ -79,30 +79,28 @@ test.describe("3D Solar Developer Portfolio E2E Acceptance Tests", () => {
     const allCards = await page.locator(".catalog-card").count();
     expect(allCards).toBeGreaterThan(1);
 
-    await searchInput.fill("Cyber");
-    await page.waitForTimeout(300); // debounce wait
-
     const visibleCards = page.locator(".catalog-card");
-    const count = await visibleCards.count();
-    expect(count).toBeGreaterThanOrEqual(1);
-    expect(count).toBeLessThan(allCards);
+    await searchInput.fill("Cyber");
+    await expect
+      .poll(async () => {
+        const count = await visibleCards.count();
+        return count > 0 && count < allCards;
+      })
+      .toBe(true);
     await expect(visibleCards.first()).toContainText(/Cyber/i);
 
     // Searching for a removed entry must return nothing: the catalogue no
     // longer carries other people's open-source tools.
     await searchInput.fill("Agent Zero");
-    await page.waitForTimeout(300);
-    expect(await page.locator(".catalog-card").count()).toBe(0);
+    await expect(visibleCards).toHaveCount(0);
 
     // Clear search
     await page.click("#catalog-search-clear");
-    await page.waitForTimeout(300);
+    await expect(visibleCards).toHaveCount(allCards);
 
     // Filter by AI category
     await page.click('button[data-category="ai"]');
-    await page.waitForTimeout(100);
-    const aiCount = await page.locator(".catalog-card").count();
-    expect(aiCount).toBeGreaterThan(0);
+    await expect(visibleCards.first()).toBeVisible();
 
     // Close modal via Esc key
     await page.keyboard.press("Escape");
