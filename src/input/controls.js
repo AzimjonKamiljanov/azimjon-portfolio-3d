@@ -64,7 +64,9 @@ export function animateCamera(
 
   activeCameraTween = gsap.to(animObj, {
     t: 1,
-    duration: 1.4,
+    duration: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      ? 0
+      : 1.4,
     ease: "power2.inOut",
     onUpdate: () => {
       const t = animObj.t;
@@ -100,7 +102,7 @@ export function isCameraAnimating() {
 }
 
 export function resetToOverview(camera, controls, onComplete) {
-  const defaultPos = { x: 0, y: 165, z: 195 };
+  const defaultPos = { x: 0, y: 191, z: 228 };
   const defaultTarget = { x: 0, y: 0, z: 0 };
   animateCamera(camera, controls, defaultPos, defaultTarget, onComplete);
 }

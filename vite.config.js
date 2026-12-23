@@ -7,7 +7,40 @@ import { dirname, resolve } from "node:path";
 // detail, not a guarantee.
 const rootDir = dirname(fileURLToPath(import.meta.url));
 
+// Vite only serves static files. Make local capability discovery explicit and
+// fail closed for delivery. This middleware is absent from the Worker build.
+function previewApi(server) {
+  server.middlewares.use((req, res, next) => {
+    const path = req.url?.split("?")[0];
+    if (!["/api/config", "/api/presence", "/api/contact"].includes(path))
+      return next();
+    res.setHeader("Content-Type", "application/json");
+    if (path === "/api/contact") {
+      res.statusCode = 503;
+      res.end(JSON.stringify({ ok: false, error: "preview" }));
+      return;
+    }
+    res.end(
+      JSON.stringify(
+        path === "/api/config"
+          ? {
+              ok: true,
+              twin: { enabled: false },
+              turnstile: { enabled: false },
+            }
+          : { ok: true, enabled: false },
+      ),
+    );
+  });
+}
 export default defineConfig({
+  plugins: [
+    {
+      name: "local-capabilities",
+      configureServer: previewApi,
+      configurePreviewServer: previewApi,
+    },
+  ],
   root: ".",
   publicDir: "public",
   build: {
@@ -40,7 +73,20 @@ export default defineConfig({
     },
   },
   server: {
-    port: 8080,
+    port: 8197,
+    fs: {
+      deny: [
+        ".env",
+        ".env.*",
+        "*.{crt,pem}",
+        "**/.git/**",
+        "**/.local-archive/**",
+        "**/.dev.vars*",
+        "**/.wrangler/**",
+        "**/audit-output/**",
+      ],
+    },
+    watch: { ignored: ["**/.local-archive/**", "**/audit-output/**"] },
     host: "127.0.0.1",
   },
 });

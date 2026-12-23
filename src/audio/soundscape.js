@@ -205,6 +205,29 @@ export function playUiError() {
   }
 }
 
+/** One short, panned two-partial cue per destination. No media requests. */
+export function playFlight(index) {
+  if (isAudioMuted || !audioCtx || !audioCtx.createStereoPanner) return;
+  const now = audioCtx.currentTime;
+  const pan = audioCtx.createStereoPanner(),
+    gain = audioCtx.createGain();
+  pan.pan.setValueAtTime(-0.6, now);
+  pan.pan.linearRampToValueAtTime(0.5, now + 1.25);
+  gain.gain.setValueAtTime(0, now);
+  gain.gain.linearRampToValueAtTime(0.035, now + 0.21);
+  gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.55);
+  gain.connect(pan).connect(audioCtx.destination);
+  const pitch =
+    110 * Math.pow(2, ([0, 2, 4, 7, 9, 12, 14, 16, 19, 21][index] ?? -5) / 12);
+  for (const harmonic of [1, 1.5]) {
+    const osc = audioCtx.createOscillator();
+    osc.frequency.setValueAtTime(pitch * harmonic * 0.84, now);
+    osc.frequency.exponentialRampToValueAtTime(pitch * harmonic, now + 0.8);
+    osc.connect(gain);
+    osc.start(now);
+    osc.stop(now + 1.6);
+  }
+}
 export function isMuted() {
   return isAudioMuted;
 }

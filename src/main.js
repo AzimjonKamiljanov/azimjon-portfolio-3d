@@ -10,6 +10,7 @@ import { initErrorTracking } from "./errors.js";
 import {
   initSoundscape,
   playUiHover,
+  playFlight,
   toggleAudioMute,
 } from "./audio/soundscape.js";
 import { initHud } from "./ui/hud.js";
@@ -57,7 +58,10 @@ function setView(view) {
   if (from === view) return;
   if (from === "hero") heroScroll = window.scrollY;
   root.dataset.view = view;
-  if (view === "hero") window.scrollTo(0, heroScroll);
+  window.scrollTo({
+    top: view === "hero" ? heroScroll : 0,
+    behavior: "instant",
+  });
 }
 
 function goHome() {
@@ -67,18 +71,119 @@ function goHome() {
 }
 
 function goHero() {
+  if (staticPage) {
+    const url = new URL(location.href);
+    url.searchParams.delete("view");
+    url.hash = "";
+    location.assign(url.href);
+    return;
+  }
+  root.classList.remove("reading");
+  heroScroll = 0;
   closeAll();
   home = "hero";
   goHome();
-  window.scrollTo({ top: 0 });
+  window.scrollTo({ top: 0, behavior: "instant" });
 }
 
 function goOverview() {
+  root.classList.remove("reading");
   closeAll();
   home = "system";
   goHome();
 }
 
+const clockEl = document.getElementById("local-time");
+const clockFormat = new Intl.DateTimeFormat("en-GB", {
+  timeZone: "Asia/Tashkent",
+  hour: "2-digit",
+  minute: "2-digit",
+});
+function showTime() {
+  clockEl.textContent = `${clockFormat.format(Date.now())} UTC+5`;
+}
+showTime();
+setInterval(showTime, 15000);
+document.getElementById("explore").onclick = goOverview;
+document.getElementById("orbit-home").onclick = goHero;
+document.getElementById("orbit-tour").onclick = toggleTour;
+document.getElementById("reader").onclick = () => {
+  root.classList.add("reading");
+  pageEl.tabIndex = -1;
+  pageEl.focus({ preventScroll: true });
+  window.scrollTo({ top: 0, behavior: "instant" });
+};
+document.getElementById("reader-back").onclick = goHero;
+document.getElementById("reader-contact").onclick = () => select("moon");
+const scale = document.getElementById("scale-switch");
+scale.onclick = () => {
+  if (!engine) return;
+  if (root.dataset.view === "hero") goOverview();
+  window.__toggleTrueScale();
+  scale.setAttribute("aria-pressed", String(window.__isTrueScale));
+};
+const daylight = document.getElementById("daylight");
+daylight.onclick = () => {
+  if (!engine) return;
+  const value = daylight.getAttribute("aria-pressed") !== "true";
+  daylight.setAttribute("aria-pressed", String(value));
+  engine.setDaylight(value);
+  goHero();
+};
+const quality = document.getElementById("quality-switch");
+let qualityIndex = 0;
+const modes = ["Auto", "Ultra", "High", "Balanced", "Mobile", "Lite"];
+quality.onclick = () => {
+  qualityIndex = (qualityIndex + 1) % modes.length;
+  engine?.setQuality(qualityIndex);
+  orbitLabels(getLanguage());
+};
+function orbitLabels(lang) {
+  const [place, explore, reader, homeLabel, tourLabel, sizes, graphics] = {
+    uz: [
+      "Toshkent",
+      "Quyosh tizimi",
+      "Qisqa profil",
+      "Bosh sahifa",
+      "Avtosayohat",
+      "Sayyoralar nisbati",
+      "Grafika",
+    ],
+    en: [
+      "Tashkent",
+      "Solar system",
+      "Quick profile",
+      "Home",
+      "Guided tour",
+      "Relative sizes",
+      "Graphics",
+    ],
+    ru: [
+      "Ташкент",
+      "Солнечная система",
+      "Профиль",
+      "В начало",
+      "Экскурсия",
+      "Размеры планет",
+      "Графика",
+    ],
+  }[lang];
+  for (const [sel, label] of Object.entries({
+    "#daylight": {
+      uz: "Hozirgi kun va tun",
+      en: "Daylight now",
+      ru: "День и ночь сейчас",
+    }[lang],
+    "#orbit-place": place,
+    "#explore span": explore,
+    "#reader span": reader,
+    "#orbit-home": homeLabel,
+    "#orbit-tour": tourLabel,
+    "#scale-switch": sizes,
+    "#quality-switch": `${graphics} · ${modes[qualityIndex]}`,
+  }))
+    document.querySelector(sel).textContent = label;
+}
 const rail = initRail({ onSelect: select });
 
 const modals = initModals({
@@ -94,6 +199,7 @@ const modals = initModals({
 
 /** Opens a body's panel at once; the camera catches up behind it. */
 function select(id) {
+  playFlight(projects.findIndex((p) => p.id === id));
   engine?.focus(id);
   if (modals.getCurrentObject()?.id !== id) modals.openInfoModal(bodyData(id));
 }
@@ -101,7 +207,10 @@ function select(id) {
 const catalog = initCatalog({ onSelectTarget: select });
 
 const tour = initTour({
-  onFocusObject: (object) => engine?.focus(object.userData.id, true),
+  onFocusObject: (object) => {
+    playFlight(projects.findIndex((p) => p.id === object.userData.id));
+    engine?.focus(object.userData.id, true);
+  },
   onShowDetails: (object) => modals.openInfoModal(object.userData),
   getObjectById: (id) => ({ userData: bodyData(id) }),
   getTranslations: () => getTranslations(),
@@ -122,6 +231,7 @@ function toggleTour() {
     tour.exitTour();
     return;
   }
+  root.classList.remove("reading");
   closeAll();
   home = "system";
   setView("system");
@@ -218,6 +328,8 @@ const pageEl = document.getElementById("accessible-fallback");
 
 function renderPage(lang) {
   const { ui } = getTranslations(lang);
+  document.getElementById("reader-role").textContent = ui.intro.role;
+  document.getElementById("reader-contact").textContent = ui.intro.contact;
   // Built from this repository's own data files, escaped in profilePage.js.
   pageEl.innerHTML = renderProfilePage({
     lang,
@@ -304,6 +416,7 @@ onLanguageChange((lang) => {
   catalog.setLanguage(lang);
   tour.updateHud();
   rail.render();
+  orbitLabels(lang);
   renderPage(lang);
   updateMotionButton();
   engine?.refreshText();
@@ -323,9 +436,14 @@ document
   .getElementById("system-contact")
   .addEventListener("click", () => select("moon"));
 
-// The site opens on the planets. A link into the text, and a browser without
+// The site opens over Tashkent. #system is a shortcut to the planets. A link into the text, and a browser without
 // scripts or WebGL, still get the opening page.
-if (!window.location.hash) {
+const staticPage =
+  new URLSearchParams(location.search).get("view") === "profile";
+if (staticPage) {
+  root.classList.add("reading", "no-webgl");
+  document.getElementById("reader-back").onclick = goHero;
+} else if (window.location.hash === "#system") {
   home = "system";
   setView("system");
 }
@@ -333,14 +451,16 @@ if (!window.location.hash) {
 async function startScene() {
   const { bootScene } = await import("./scene/boot.js");
   const startedInOverview = home === "system";
-  engine = bootScene(sceneHooks, { overview: startedInOverview });
+  engine = await bootScene(sceneHooks, { overview: startedInOverview });
   engine.setOrbitSpeed(orbitSpeed);
+  if (qualityIndex) engine.setQuality(qualityIndex);
   engine.setStill(still);
   if (presenceState) engine.setBeacon(PRESENCE_COLORS[presenceState]);
   // The visitor may have moved on while it was loading.
   const selected = modals.getCurrentObject();
   if (selected) engine.focus(selected.id);
   else if (home === "system" && !startedInOverview) engine.goOverview();
+  else if (home === "hero" && startedInOverview) engine.goHero(true);
   Object.assign(window.__solarEngine, engine, {
     resetToOverview: engine.goOverview,
   });
@@ -361,19 +481,21 @@ let presenceState = null;
           engine?.setBeacon(PRESENCE_COLORS[state]);
         },
         openContact: () => select("moon"),
+        openProject: select,
       }),
     )
     .catch((error) => console.warn("Presence and chat are off:", error));
 });
 
 // After the next paint, so the text is on screen before three.js is fetched.
-requestAnimationFrame(() =>
-  setTimeout(() => {
-    startScene().catch((error) => {
-      console.warn("The 3D scene is off:", error);
-      root.classList.add("no-webgl");
-      home = "hero";
-      setView("hero");
-    });
-  }),
-);
+if (!staticPage)
+  requestAnimationFrame(() =>
+    setTimeout(() => {
+      startScene().catch((error) => {
+        console.warn("The 3D scene is off:", error);
+        root.classList.add("no-webgl");
+        home = "hero";
+        setView("hero");
+      });
+    }),
+  );

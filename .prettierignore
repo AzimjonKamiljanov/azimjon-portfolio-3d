@@ -24,3 +24,6 @@ index.html
 
 # Generated data: rewritten by scripts/build_projects_data.mjs.
 src/data/projects.json
+/.local-archive/
+/.taste-skill/
+/audit-output/

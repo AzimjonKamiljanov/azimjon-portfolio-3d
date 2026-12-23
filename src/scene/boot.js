@@ -10,6 +10,7 @@ import { initScene } from "./setup.js";
 import { initPostprocessing } from "./postprocessing.js";
 import {
   initControls,
+  isCameraAnimating,
   resetToOverview,
   stopCamera,
 } from "../input/controls.js";
@@ -21,6 +22,7 @@ import { initAsteroidBelt } from "../bodies/asteroids.js";
 import { initStarfield } from "../bodies/starfield.js";
 import { glowTexture } from "../bodies/earth.js";
 import { createHeroView } from "./views.js";
+import { subsolarPoint } from "./daylight.js";
 import { createGovernor } from "./governor.js";
 import { initPlanetLabels } from "../ui/labels.js";
 
@@ -30,16 +32,41 @@ import { initPlanetLabels } from "../ui/labels.js";
  * @param {object} ui what the scene may ask of the page
  * @param {{ overview?: boolean }} [start] open straight on the whole system
  */
-export function bootScene(ui, { overview = false } = {}) {
-  const { scene, camera, renderer } = initScene();
+// Yield between CPU-heavy setup stages to let input and text paint on slower devices.
+const yieldFrame = () =>
+  globalThis.scheduler?.yield?.() ??
+  new Promise((resolve) => setTimeout(resolve, 0));
+export async function bootScene(ui, { overview = false } = {}) {
+  const { scene, camera, renderer, sky } = initScene();
+  await yieldFrame();
+  const life = new AbortController();
+  const { signal } = life;
+  let raf = 0,
+    dirtyUntil = 0;
+  function wake() {
+    dirtyUntil = performance.now() + 2200;
+  }
+  const loader = new THREE.LoadingManager();
+  loader.onLoad = wake;
+  for (const event of ["pointerdown", "wheel", "keydown", "click", "scroll"])
+    window.addEventListener(event, wake, { signal, passive: true });
+  window.addEventListener(
+    "pointermove",
+    (e) => {
+      if (e.buttons) wake();
+    },
+    { signal },
+  );
+
   const { composer, bloomPass, bloomResolution } = initPostprocessing(
     renderer,
     scene,
     camera,
   );
+  composer.setPixelRatio(renderer.getPixelRatio());
   const controls = initControls(camera, renderer);
   const interactableObjects = [];
-  const textureLoader = new THREE.TextureLoader();
+  const textureLoader = new THREE.TextureLoader(loader);
 
   const {
     sun,
@@ -59,6 +86,7 @@ export function bootScene(ui, { overview = false } = {}) {
   } = initPlanets(scene, textureLoader, interactableObjects, () => {
     document.getElementById("canvas-container").classList.add("is-ready");
   });
+  await yieldFrame();
   const { asteroidBeltGroup, update: updateAsteroids } =
     initAsteroidBelt(scene);
   const { update: updateStarfield } = initStarfield(scene);
@@ -86,19 +114,22 @@ export function bootScene(ui, { overview = false } = {}) {
   );
 
   function focus(id, isTour = false) {
+    wake();
     const target = getObject(id);
     if (target) raycasterController.focusOnObject(target, isTour);
   }
 
   function goOverview() {
-    resetToOverview(camera, controls, () => raycasterController.clearTarget());
+    wake();
+    raycasterController.clearTarget();
+    resetToOverview(camera, controls);
   }
 
   // Seen from beside Earth the Sun is a glow behind the limb. The system
   // view's corona, sized to be visible from far away, would fill the screen.
   const sunrise = [
-    [62, true, 1],
-    [34, false, 0.5], // spills over the limb, as it would in a lens
+    [45, true, 0.84],
+    [25, false, 0.28], // spills over the limb, as it would in a lens
   ].map(([size, depthTest, opacity]) => {
     const glow = new THREE.Sprite(
       new THREE.SpriteMaterial({
@@ -175,6 +206,7 @@ export function bootScene(ui, { overview = false } = {}) {
   });
 
   function goHero(instant) {
+    wake();
     raycasterController.clearTarget();
     stopCamera(camera, controls);
     showSunrise(true);
@@ -187,7 +219,7 @@ export function bootScene(ui, { overview = false } = {}) {
   let isTimeFrozen = false;
   let savedOrbitSpeed = 1;
 
-  initGestureControl({
+  const gestures = initGestureControl({
     onOrbit: (deltaX, deltaY) => {
       ui.explore();
       const rotSpeed = 0.005;
@@ -327,7 +359,7 @@ export function bootScene(ui, { overview = false } = {}) {
           touchStartTime = Date.now();
         }
       },
-      { passive: true },
+      { passive: true, signal },
     );
     canvasContainer.addEventListener(
       "touchend",
@@ -341,12 +373,13 @@ export function bootScene(ui, { overview = false } = {}) {
           }
         }
       },
-      { passive: true },
+      { passive: true, signal },
     );
   }
 
   // 10. Window Event Handlers
   function onWindowResize() {
+    wake();
     camera.aspect = window.innerWidth / window.innerHeight;
     camera.updateProjectionMatrix();
 
@@ -382,14 +415,22 @@ export function bootScene(ui, { overview = false } = {}) {
   }
   window.addEventListener("resize", handleThrottledResize);
 
-  renderer.domElement.addEventListener("webglcontextlost", (e) => {
-    e.preventDefault();
-    document.documentElement.classList.add("no-webgl");
-  });
-  renderer.domElement.addEventListener("webglcontextrestored", () => {
-    document.documentElement.classList.remove("no-webgl");
-    onWindowResize();
-  });
+  renderer.domElement.addEventListener(
+    "webglcontextlost",
+    (e) => {
+      e.preventDefault();
+      document.documentElement.classList.add("no-webgl");
+    },
+    { signal },
+  );
+  renderer.domElement.addEventListener(
+    "webglcontextrestored",
+    () => {
+      document.documentElement.classList.remove("no-webgl");
+      onWindowResize();
+    },
+    { signal },
+  );
 
   const planetLabels = initPlanetLabels({
     camera,
@@ -408,43 +449,98 @@ export function bootScene(ui, { overview = false } = {}) {
   }
   refreshText();
 
-  let isPageVisible = !document.hidden;
-  document.addEventListener("visibilitychange", () => {
-    isPageVisible = !document.hidden;
-  });
-
-  const clock = new THREE.Clock();
-
-  const govern = createGovernor([
-    () => {
-      bloomAllowed = false;
-      bloomPass.enabled = false;
-    },
-    () => {
-      ratioScale = 0.75;
-      onWindowResize();
-    },
-    () => {
-      ratioScale = 0.55;
-      for (const material of [sun.material, prominenceMesh.material]) {
-        material.defines.OCTAVES = 2;
-        material.needsUpdate = true;
+  let last = 0,
+    elapsedTime = 0,
+    manual = 0;
+  const touch = window.matchMedia("(pointer: coarse)").matches;
+  function applyDetail(level) {
+    bloomAllowed = level === 0 && (!touch || manual === 1);
+    bloomPass.enabled = bloomAllowed && !hero.isActive();
+    ratioScale = [1, 1, 0.8, 0.67, 0.52][level];
+    for (const m of [sun.material, prominenceMesh.material]) {
+      const count = level >= 3 || (touch && manual !== 1) ? 2 : 4;
+      if (m.defines.OCTAVES !== count) {
+        m.defines.OCTAVES = count;
+        m.needsUpdate = true;
       }
-      onWindowResize();
+    }
+    onWindowResize();
+  }
+  const governor = () =>
+    createGovernor(
+      [1, 2, 3, 4].map((i) => () => applyDetail(i)),
+      applyDetail,
+    );
+  let govern = governor();
+  let nightTask = null;
+  async function loadNightDetail() {
+    const { KTX2Loader } = await import("three/addons/loaders/KTX2Loader.js");
+    if (signal.aborted) return;
+    const decoder = new KTX2Loader()
+      .setTranscoderPath("/assets/basis/")
+      .detectSupport(renderer);
+    try {
+      const map = await decoder.loadAsync("/assets/earth_night_3600.ktx2");
+      if (signal.aborted) {
+        map.dispose();
+        return;
+      }
+      map.colorSpace = THREE.SRGBColorSpace;
+      const night = earth.material.uniforms.uNight;
+      if (night.value.isDataTexture) {
+        map.dispose();
+        nightTask = null;
+        return;
+      }
+      night.value.dispose();
+      night.value = map;
+      wake();
+    } finally {
+      decoder.dispose();
+    }
+  }
+  function setQuality(index) {
+    if (index === 1 && !nightTask)
+      nightTask = loadNightDetail().catch(() => {
+        nightTask = null;
+        console.warn("Keeping the WebP night map");
+      });
+    manual = index;
+    govern = governor();
+    applyDetail(Math.max(0, index - 1));
+  }
+  document.addEventListener(
+    "visibilitychange",
+    () => {
+      last = 0;
+      wake();
     },
-  ]);
-
-  function animate() {
-    requestAnimationFrame(animate);
-
-    // Nothing to draw for a hidden tab, or once the opening view has been
-    // scrolled off the screen.
-    if (!isPageVisible || window.scrollY > window.innerHeight) return;
-
-    const frame = clock.getDelta();
-    govern(frame);
+    { signal },
+  );
+  controls.addEventListener("change", () => {
+    if (still) dirtyUntil = Math.max(dirtyUntil, performance.now() + 100);
+  });
+  let live = false,
+    minute = -1;
+  function animate(now = performance.now()) {
+    if (signal.aborted) return;
+    raf = requestAnimationFrame(animate);
+    if (
+      document.hidden ||
+      window.scrollY > window.innerHeight ||
+      (document.documentElement.classList.contains("reading") &&
+        document.documentElement.dataset.view === "hero") ||
+      renderer.getContext().isContextLost() ||
+      (still && now > dirtyUntil && !gestures.isActive())
+    ) {
+      last = 0;
+      return;
+    }
+    const frame = last ? (now - last) / 1000 : 0;
+    last = now;
+    if (!manual && !still) govern(frame);
     const delta = Math.min(frame, 0.1);
-    const elapsedTime = clock.getElapsedTime();
+    if (!still) elapsedTime += delta;
 
     if (!hero.update(elapsedTime, delta)) controls.update();
 
@@ -462,8 +558,17 @@ export function bootScene(ui, { overview = false } = {}) {
       !holding,
     );
     updateAsteroids(elapsedTime, still ? 0 : delta, orbitSpeed);
-    updateStarfield(elapsedTime, delta);
+    updateStarfield(elapsedTime, still ? 0 : delta);
 
+    if (live && minute !== Math.floor(Date.now() / 60000)) {
+      minute = Math.floor(Date.now() / 60000);
+      earth.material.uniforms.uSolar.value.fromArray(subsolarPoint(new Date()));
+    }
+    earth.material.uniforms.uLive.value = live;
+    for (const glow of sunrise) glow.visible = hero.isActive() && !live;
+    beacon.visible = hero.isActive();
+    for (const line of orbitLines) line.visible = !holding;
+    asteroidBeltGroup.visible = !holding;
     composer.render();
     if (hero.isActive()) placeCityLabel();
     else planetLabels.update();
@@ -471,7 +576,7 @@ export function bootScene(ui, { overview = false } = {}) {
 
   if (overview) {
     // No flight in: the planets are the first thing the visitor sees.
-    camera.position.set(0, 165, 195);
+    camera.position.set(0, 191, 228);
     controls.target.set(0, 0, 0);
     controls.update();
     showSunrise(false);
@@ -479,9 +584,27 @@ export function bootScene(ui, { overview = false } = {}) {
     goHero(true);
   }
 
+  await yieldFrame();
+  canvasContainer.append(renderer.domElement);
   animate();
 
   function disposeSolarEngine() {
+    if (signal.aborted) return;
+    life.abort();
+    cancelAnimationFrame(raf);
+    if (resizeRafId) cancelAnimationFrame(resizeRafId);
+    stopCamera(camera, controls);
+    gestures.dispose();
+    raycasterController.dispose();
+    controls.dispose();
+    sky.dispose();
+    cityLabel.remove();
+    planetLabels.dispose();
+    for (const pass of composer.passes) pass.dispose?.();
+    renderer.domElement.remove();
+    for (const p of planetMeshes) {
+      (p.mesh.geometry === p.far ? p.near : p.far).dispose();
+    }
     if (scene) {
       scene.traverse((obj) => {
         if (obj.geometry) {
@@ -494,7 +617,9 @@ export function bootScene(ui, { overview = false } = {}) {
               m.dispose();
             });
           } else {
-            if (obj.material.map) obj.material.map.dispose();
+            obj.material.map?.dispose();
+            for (const u of Object.values(obj.material.uniforms ?? {}))
+              if (u.value?.isTexture) u.value.dispose();
             obj.material.dispose();
           }
         }
@@ -517,14 +642,24 @@ export function bootScene(ui, { overview = false } = {}) {
     controls,
     focus,
     getObject,
+    isFlying: isCameraAnimating,
     goOverview,
     goHero,
+    setDaylight(value) {
+      live = value;
+      wake();
+    },
+    setQuality,
     setStill: (value) => {
+      wake();
       still = value || reducedMotion;
       hero.setStill(value);
     },
     /** The beacon at Tashkent carries the assistant's presence, if public. */
-    setBeacon: (color) => beacon.material.color.set(color ?? 0xffbd47),
+    setBeacon: (color) => {
+      wake();
+      beacon.material.color.set(color ?? 0xffbd47);
+    },
     refreshText,
     setOrbitSpeed: (speed) => {
       orbitSpeed = speed;

@@ -60,6 +60,7 @@
   },
   {
     "id": "Mercury",
+    "commit": "6f06bba19109e2c81d94cab73ab7bf3a2502c1a1",
     "kind": "celestial",
     "group": "my_projects",
     "originalAuthor": null,
@@ -118,6 +119,7 @@
   },
   {
     "id": "Venus",
+    "commit": "937c70c74e1ec83e8433b83f87e797e5093a674a",
     "kind": "celestial",
     "group": "my_projects",
     "originalAuthor": null,
@@ -231,6 +233,7 @@
   },
   {
     "id": "Mars",
+    "commit": "c0c8d7924398ef07398567806e84fdaa13c0a421",
     "kind": "celestial",
     "group": "my_projects",
     "originalAuthor": null,
@@ -287,6 +290,7 @@
   },
   {
     "id": "Jupiter",
+    "commit": "43d0562a6ab6816db0e8c203d8a8faf30e57b71d",
     "kind": "celestial",
     "group": "my_projects",
     "originalAuthor": null,
@@ -345,6 +349,7 @@
   },
   {
     "id": "Saturn",
+    "commit": "ae553dd5056393ac17b1fddb2c14211f3199cff1",
     "kind": "celestial",
     "group": "my_projects",
     "originalAuthor": null,
@@ -403,6 +408,7 @@
   },
   {
     "id": "Uranus",
+    "commit": "26fa6956a3c02313e6719a85b95181e5c70f3dba",
     "kind": "celestial",
     "group": "my_projects",
     "originalAuthor": null,

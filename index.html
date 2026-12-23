@@ -81,6 +81,7 @@
          recipe and motion scale can unify what grew per-component. -->
     <link rel="stylesheet" href="/src/styles/refinements.css">
     <link rel="stylesheet" href="/src/styles/bridge.css">
+    <link rel="stylesheet" href="/src/styles/orbit.css">
 </head>
 <body>
     <a href="#main-content" class="skip-link">Asosiy kontentga o'tish / Skip to content</a>
@@ -110,15 +111,20 @@
             <span class="presence-state"></span>
         </button>
         <div class="lang-switch" role="group" data-i18n-label="languageLabel" aria-label="Til">
-            <button type="button" class="lang-btn active" data-lang="uz" lang="uz" aria-label="O'zbekcha">UZ</button>
-            <button type="button" class="lang-btn" data-lang="en" lang="en" aria-label="English">EN</button>
-            <button type="button" class="lang-btn" data-lang="ru" lang="ru" aria-label="Русский">RU</button>
+            <button type="button" class="lang-btn active" data-lang="uz" lang="uz" aria-label="UZ · O'zbekcha">UZ</button>
+            <button type="button" class="lang-btn" data-lang="en" lang="en" aria-label="EN · English">EN</button>
+            <button type="button" class="lang-btn" data-lang="ru" lang="ru" aria-label="RU · Русский">RU</button>
         </div>
         <button type="button" id="telemetry-island-toggle" class="menu-btn" data-i18n-label="menuLabel" aria-label="Menyu" aria-expanded="false" aria-controls="cosmic-telemetry-island">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
             <span class="telemetry-toggle-label">Menyu</span>
         </button>
         <div class="cosmic-telemetry-island menu island-collapsed" id="cosmic-telemetry-island">
+            <button type="button" class="menu-item" id="orbit-home" data-closes>Orbit</button>
+            <button type="button" class="menu-item" id="orbit-tour" data-closes>Tour</button>
+            <button type="button" class="menu-item" id="daylight" aria-pressed="false">UTC</button>
+            <button type="button" class="menu-item" id="scale-switch" aria-pressed="false">Scale</button>
+            <button type="button" class="menu-item" id="quality-switch">Auto</button>
             <button type="button" id="gesture-toggle-btn" class="menu-item"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 12V6a1.5 1.5 0 0 1 3 0v5M11 11V4.5a1.5 1.5 0 0 1 3 0V11M14 11V6a1.5 1.5 0 0 1 3 0v8a6 6 0 0 1-6 6c-3 0-4-1-6-5l-1-2a1.4 1.4 0 0 1 2.4-1.4L8 14"/></svg><span id="gesture-toggle-text" data-i18n="hands">Qo'l bilan boshqarish</span></button>
             <button type="button" id="warp-speed-btn" class="menu-item"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6l6 6-6 6M13 6l6 6-6 6"/></svg><span id="warp-speed-text">Vaqt: 1x</span></button>
             <button type="button" id="motion-toggle-btn" class="menu-item"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg><span id="motion-toggle-text">Harakatni to'xtatish</span></button>
@@ -146,6 +152,7 @@
 
         <div class="stage">
             <section id="intro-card" class="hero" aria-labelledby="intro-name">
+                <div class="orbit-location"><span id="orbit-place">Toshkent</span><time id="local-time" dir="ltr"></time></div>
                 <h1 class="hero-name" id="intro-name"><span>Azimjon</span> <span>Kamiljanov</span></h1>
                 <p class="hero-role" id="intro-role">AI va full-stack dasturchi (talaba), Toshkent</p>
                 <p class="hero-lead" id="intro-lead">Python va JavaScript: ovozli AI yordamchilari, Telegram botlari, veb-ilovalar va 3D interfeyslar. Har bir sayyora — bitta loyiha.</p>
@@ -153,6 +160,10 @@
                     <button type="button" class="cta cta-primary" id="intro-projects-btn">Loyihalar</button>
                     <a class="cta" id="intro-cv-link" href="assets/Azimjon_Kamiljanov_CV.pdf" download="Azimjon_Kamiljanov_CV.pdf">CV (PDF)</a>
                     <button type="button" class="cta" id="intro-contact-btn">Bog'lanish</button>
+                </div>
+                <div class="flight-links">
+                 <button type="button" id="explore" class="flight-btn"><svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="8"/><ellipse cx="14" cy="14" rx="14" ry="4" transform="rotate(-30 14 14)"/></svg><span>Quyosh tizimi</span></button>
+                 <button type="button" id="reader" class="flight-btn"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M4 6h20M4 14h20M4 22h12"/></svg><span>Qisqa profil</span></button>
                 </div>
                 <dl class="hero-facts">
                     <div><dt data-i18n="studying">O'qish</dt><dd data-i18n="studyingValue">Sun'iy intellekt, 2-kurs, PDP University</dd></div>
@@ -165,6 +176,11 @@
 
         <!-- The page in text: there without WebGL and without JavaScript.
              Between the markers it is generated: npm run prerender -->
+        <section class="reader-id" aria-labelledby="reader-name">
+          <h1 id="reader-name">Azimjon Kamiljanov</h1>
+          <p id="reader-role"></p>
+          <div class="hero-actions"><a class="cta cta-primary" href="assets/Azimjon_Kamiljanov_CV.pdf" download>CV (PDF)</a><button type="button" id="reader-contact" class="cta">Aloqa</button><button type="button" id="reader-back" class="cta">3D</button></div>
+        </section>
         <div id="accessible-fallback" class="page">
         <!-- profile:start -->
       <section class="block" id="skills" aria-labelledby="skills-title">
@@ -621,7 +637,7 @@
             <p id="info-subtitle">Qisqacha ta'rif</p>
             <div id="info-content">Ma'lumotlar...</div>
             <div id="moon-terminal-container" class="hidden"></div>
-            <div class="tags-container" id="info-tags"></div>
+            <div id="project-world" hidden></div><div class="tags-container" id="info-tags"></div>
             <div class="modal-actions">
                 <a href="assets/Azimjon_Kamiljanov_CV.pdf" download="Azimjon_Kamiljanov_CV.pdf" class="btn-primary resume-sun-btn hidden" id="sun-resume-btn">
                     <svg class="btn-svg btn-svg-sm" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg><span id="sun-resume-btn-text">PDF Rezyumeni Yuklab Olish (CV)</span>

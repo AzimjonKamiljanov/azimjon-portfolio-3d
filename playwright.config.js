@@ -1,10 +1,11 @@
 import { defineConfig } from "@playwright/test";
 
 // 8080 is a common port; PW_PORT moves the preview server when it is taken.
-const PORT = Number(process.env.PW_PORT) || 8080;
+const PORT = Number(process.env.PW_PORT) || 8198;
 
 export default defineConfig({
   testDir: "./tests",
+  snapshotPathTemplate: "{testDir}/reference/{projectName}/{arg}{ext}",
   testMatch: "**/*.spec.js",
   // A GPU-less CI runner renders this WebGL scene in software, which
   // takes roughly six times as long as a local machine. The per-test

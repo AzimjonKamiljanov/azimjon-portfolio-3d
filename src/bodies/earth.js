@@ -25,9 +25,9 @@ export function onGlobe({ lat, lon }, radius = 1) {
 }
 
 const SURFACE_VERTEX = /* glsl */ `
-  varying vec2 vUv; varying vec3 vN; varying vec3 vW;
+  varying vec2 vUv; varying vec3 vN; varying vec3 vW;varying vec3 localNormal;
   void main() {
-    vUv = uv;
+    vUv = uv;localNormal=normal;
     vN = normalize(mat3(modelMatrix) * normal);
     vec4 w = modelMatrix * vec4(position, 1.0);
     vW = w.xyz;
@@ -38,11 +38,14 @@ const SURFACE_VERTEX = /* glsl */ `
 const SURFACE_FRAGMENT = /* glsl */ `
   uniform sampler2D uDay;
   uniform sampler2D uNight;
-  varying vec2 vUv; varying vec3 vN; varying vec3 vW;
+  uniform sampler2D uOcean;
+  uniform sampler2D uCloud;
+  uniform vec3 uMoon; uniform float uMoonRadius; uniform float uWind;uniform vec3 uSolar;uniform bool uLive;
+  varying vec2 vUv; varying vec3 vN; varying vec3 vW;varying vec3 localNormal;
   void main() {
     vec3 N = normalize(vN);
     vec3 V = normalize(cameraPosition - vW);
-    float d = dot(N, normalize(-vW));
+    float d = uLive?dot(normalize(localNormal),uSolar):dot(N, normalize(-vW));
     float day = smoothstep(-0.1, 0.22, d);
     vec3 land = texture2D(uDay, vUv).rgb;
 
@@ -50,16 +53,33 @@ const SURFACE_FRAGMENT = /* glsl */ `
     // Low sun along the terminator.
     col *= mix(vec3(1.5, 0.72, 0.42), vec3(1.0), smoothstep(0.0, 0.34, d));
 
+    // Angular separation of the Moon from the Sun for this surface point.
+    // The scene uses compressed distances, so the penumbra is illustrative.
+    vec3 towardsMoon = uMoon-vW;
+    float along = dot(towardsMoon,normalize(-vW));
+    float crossDistance = length(towardsMoon - normalize(-vW)*along);
+    float penumbra = max(.001,along*.065);
+    if(!uLive && along>0. && uMoonRadius>0.)
+      col *= mix(.08,1.,smoothstep(max(.0,uMoonRadius-penumbra),uMoonRadius+penumbra,crossDistance));
     // City lights: the signal, without the map's blue haze and noise floor.
     vec3 n = texture2D(uNight, vUv).rgb;
-    float lum = smoothstep(0.015, 0.5, max(n.r, n.g) - n.b * 0.3);
+    float lum = smoothstep(0.006, 0.32, max(n.r, n.g) - n.b * 0.3);
     vec3 city = mix(vec3(1.0, 0.46, 0.13), vec3(1.0, 0.83, 0.55), lum);
-    col += city * (lum * 0.9 + lum * lum * 1.6) * (1.0 - day);
+    col += city * (lum * 1.15 + lum * lum * 2.15) * (1.0 - day);
 
     // Moonlight, so that continents read against the sea.
-    col += (land * vec3(0.5, 0.72, 1.2) * 0.1 + vec3(0.0012, 0.0026, 0.0062))
+    col += (land * vec3(0.5, 0.72, 1.2) * 0.19 + vec3(0.0012, 0.0026, 0.0062))
       * (1.0 - day);
 
+    vec3 sunDir=normalize(-vW);
+    float water=texture2D(uOcean,vUv).r;
+    float glint=pow(max(0.,dot(reflect(-sunDir,N),V)),80.);
+    vec2 drift=vec2(uWind,0.);
+    float cloud=texture2D(uCloud,fract(vUv+drift)).a;
+    float shadow=texture2D(uCloud,fract(vUv+drift+vec2(0.002,0.001))).a;
+    col*=1.-shadow*.4*day;
+    if(!uLive)col+=vec3(1.,.86,.67)*water*glint*day*1.8;
+    col=mix(col,vec3(.88,.94,1.)*(.047+max(0.,d)*1.35),min(.8,cloud*.84));
     float rim = pow(1.0 - max(dot(N, V), 0.0), 3.4);
     col += vec3(0.16, 0.38, 0.9) * rim
       * (0.1 + 1.1 * smoothstep(-0.3, 0.4, d));
@@ -79,7 +99,7 @@ const AIR_VERTEX = /* glsl */ `
 // Brightness from how close the view ray passes to the surface, which keeps
 // the limb clean at any distance.
 const AIR_FRAGMENT = /* glsl */ `
-  uniform vec3 uCenter; uniform float uR; uniform float uRa;
+  uniform vec3 uCenter; uniform float uR; uniform float uRa; uniform vec3 uSun;
   varying vec3 vW;
   void main() {
     vec3 rd = normalize(vW - cameraPosition);
@@ -87,11 +107,15 @@ const AIR_FRAGMENT = /* glsl */ `
     float h = (length(p - uCenter) - uR) / (uRa - uR);
     float edge = exp(-max(h, 0.0) * 6.0) * (1.0 - smoothstep(0.55, 1.0, h));
     float lit = smoothstep(-0.42, 0.5,
-      dot(normalize(p - uCenter), normalize(-uCenter)));
-    float mie = pow(max(dot(rd, normalize(-cameraPosition)), 0.0), 18.0);
+      dot(normalize(p - uCenter), uSun));
+    float cosine=clamp(dot(rd,uSun),-1.,1.);
+    float rayleigh=.75*(1.+cosine*cosine);
+    // Henyey–Greenstein forward scattering, bounded for the HDR pass.
+    float g=.72;
+    float mie=min(1.,.06*(1.-g*g)/pow(1.+g*g-2.*g*cosine,1.5));
     vec3 col = mix(vec3(0.1, 0.22, 0.62), vec3(0.26, 0.55, 1.0), lit);
     col = mix(col, vec3(1.0, 0.58, 0.24), clamp(mie * 1.25, 0.0, 1.0));
-    float a = edge * (0.07 + lit * 0.95 + mie * 1.1);
+    float a = edge * (0.07 + lit * .77*rayleigh + mie * 1.1);
     gl_FragColor = vec4(col * a, a);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
@@ -118,6 +142,13 @@ export function createEarthMaterial(textureLoader, onReady) {
   const uniforms = {
     uDay: { value: black },
     uNight: { value: black },
+    uOcean: { value: black },
+    uCloud: { value: black },
+    uMoon: { value: new THREE.Vector3() },
+    uMoonRadius: { value: 0 },
+    uWind: { value: 0 },
+    uSolar: { value: new THREE.Vector3() },
+    uLive: { value: false },
   };
   const load = (url, name, then = () => {}) =>
     textureLoader.load(
@@ -133,6 +164,8 @@ export function createEarthMaterial(textureLoader, onReady) {
     );
   load("assets/earth_atmos_2048.webp", "uDay", onReady);
   load(NIGHT_MAP, "uNight");
+  load("assets/earth_clouds_2048.webp", "uCloud");
+  load("assets/earth_specular_2048.webp", "uOcean");
   return new THREE.ShaderMaterial({
     uniforms,
     vertexShader: SURFACE_VERTEX,
@@ -144,6 +177,7 @@ function createAir(globe, radius) {
   const uniforms = {
     uCenter: { value: new THREE.Vector3() },
     uR: { value: radius },
+    uSun: { value: new THREE.Vector3() },
     uRa: { value: radius * 1.14 },
   };
   const air = new THREE.Mesh(
@@ -160,6 +194,12 @@ function createAir(globe, radius) {
   );
   air.onBeforeRender = () => {
     globe.getWorldPosition(uniforms.uCenter.value);
+    const light = globe.material.uniforms;
+    if (light.uLive.value)
+      uniforms.uSun.value
+        .copy(light.uSolar.value)
+        .transformDirection(globe.matrixWorld);
+    else uniforms.uSun.value.copy(uniforms.uCenter.value).normalize().negate();
     uniforms.uR.value = radius * globe.scale.x;
     uniforms.uRa.value = uniforms.uR.value * 1.14;
   };
@@ -183,7 +223,8 @@ function createBeacon(radius) {
     }),
   );
   beacon.position.copy(onGlobe(TASHKENT, radius * 1.004));
-  beacon.scale.setScalar(0.034);
+  beacon.scale.setScalar(0.026);
+  beacon.material.depthTest = false;
   return beacon;
 }
 

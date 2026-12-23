@@ -66,7 +66,20 @@ test.describe("Photorealistic Deep-Space Visual Regression & Luminance Verificat
         window.__solarEngine.focusTargetById("sun");
       }
     });
-    await page.waitForTimeout(1500);
+    // The opening camera over Earth also starts low and close. Wait for the
+    // actual target and the end of the flight, not just a small distance.
+    await page.waitForFunction(() => {
+      const engine = window.__solarEngine;
+      const sun = engine.getObject("sun");
+      const position = sun.position.clone().project(engine.camera);
+      return (
+        sun.visible &&
+        !engine.isFlying() &&
+        Math.abs(position.y) < 0.02 &&
+        Math.abs(position.x) < 0.6 &&
+        engine.camera.position.z > 20
+      );
+    });
 
     const sunCoreBrightness = await page.evaluate(() => {
       if (window.__solarEngine && window.__solarEngine.composer) {
@@ -75,8 +88,10 @@ test.describe("Photorealistic Deep-Space Visual Regression & Luminance Verificat
       const renderer = window.__renderer;
       if (!renderer) return 0;
       const gl = renderer.getContext();
-      const cx = Math.floor(gl.drawingBufferWidth / 2);
-      const cy = Math.floor(gl.drawingBufferHeight / 2);
+      const sun = window.__solarEngine.getObject("sun");
+      const centre = sun.position.clone().project(window.__camera);
+      const cx = Math.floor(((centre.x + 1) * gl.drawingBufferWidth) / 2);
+      const cy = Math.floor(((1 + centre.y) * gl.drawingBufferHeight) / 2);
       const pixels = new Uint8Array(20 * 20 * 4);
       gl.readPixels(
         cx - 10,
@@ -111,7 +126,7 @@ test.describe("Photorealistic Deep-Space Visual Regression & Luminance Verificat
 
     // 1. Solar Overview
     await page.screenshot({
-      path: "docs/screenshots/deep_space_realism_1920.png",
+      path: "test-results/deep_space_realism_1920.png",
     });
 
     // 2. Earth Focus
@@ -121,7 +136,7 @@ test.describe("Photorealistic Deep-Space Visual Regression & Luminance Verificat
       }
     });
     await page.waitForTimeout(1800);
-    await page.screenshot({ path: "docs/screenshots/earth_moon_realism.png" });
+    await page.screenshot({ path: "test-results/earth_moon_realism.png" });
 
     // 3. Saturn Focus
     await page.evaluate(() => {
@@ -131,7 +146,26 @@ test.describe("Photorealistic Deep-Space Visual Regression & Luminance Verificat
     });
     await page.waitForTimeout(1800);
     await page.screenshot({
-      path: "docs/screenshots/saturn_rings_realism.png",
+      path: "test-results/saturn_rings_realism.png",
     });
+  });
+});
+test("Tashkent landing composition @visual", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await page.waitForFunction(
+    () =>
+      window.__solarEngine?.getObject?.("Earth").material.uniforms.uNight.value
+        .image?.width > 100,
+  );
+  await page.evaluate(() => document.fonts.ready);
+  await page.waitForTimeout(700);
+  await expect(page).toHaveScreenshot("orbit.png", {
+    mask: [page.locator("#local-time")],
+    maxDiffPixelRatio: 0.035,
+    threshold: 0.2,
+    animations: "disabled",
+    timeout: 10000,
   });
 });

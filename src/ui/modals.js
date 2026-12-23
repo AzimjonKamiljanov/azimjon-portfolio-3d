@@ -1,3 +1,4 @@
+import { renderWorld } from "./worlds.js";
 import { playUiOpen, playUiClose } from "../audio/soundscape.js";
 import { renderMoonTerminal } from "./terminal.js";
 import { getLanguage, onLanguageChange } from "../i18n/i18n.js";
@@ -20,6 +21,7 @@ function trapFocus(modalElement) {
     'input[type="tel"]:not([disabled])',
     'input[type="checkbox"]:not([disabled])',
     "select:not([disabled])",
+    "summary",
     '[tabindex]:not([tabindex="-1"])',
   ];
 
@@ -140,6 +142,7 @@ export function initModals({ onOpen, onReturnToOrbit }) {
       );
     }
 
+    renderWorld(document.getElementById("project-world"), objData.id, lang);
     // Tags
     if (infoTags) {
       infoTags.innerHTML = "";
@@ -211,6 +214,7 @@ export function initModals({ onOpen, onReturnToOrbit }) {
   function openInfoModal(objData) {
     if (!infoPanel) return;
     currentOpenObject = objData;
+    infoPanel.scrollTop = 0;
     onOpen?.(objData.id);
     playUiOpen();
     renderObject(objData);

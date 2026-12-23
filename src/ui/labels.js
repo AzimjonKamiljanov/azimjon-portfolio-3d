@@ -104,5 +104,5 @@ export function initPlanetLabels({ camera, items, getTitle, onSelect }) {
   }
 
   refreshText();
-  return { update, refreshText };
+  return { update, refreshText, dispose: () => layer.remove() };
 }

@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 import { CANVAS_TIMEOUT, PANEL_TIMEOUT } from "./helpers/timeouts.js";
 
-/** The opening text sits behind a hash; a bare "/" opens on the planets. */
+/** The landing view and the direct solar system shortcut. */
 async function open(page, url = "/#about") {
   await page.goto(url);
   await page.waitForSelector("#canvas-container canvas", {
@@ -10,8 +10,13 @@ async function open(page, url = "/#about") {
 }
 
 test.describe("First visit", () => {
-  test("a bare address opens on the planets", async ({ page }) => {
+  test("the home page opens over Tashkent and #system opens on the planets", async ({
+    page,
+  }) => {
     await open(page, "/");
+    await expect(page.locator("#intro-card")).toBeVisible();
+    await expect(page.locator("#local-time")).toContainText("UTC+5");
+    await open(page, "/?lang=en#system");
     await expect(page.locator("html")).toHaveAttribute("data-view", "system");
     await expect(page.locator("#system-role")).toBeVisible();
     await expect(page.locator("#intro-card")).toBeHidden();

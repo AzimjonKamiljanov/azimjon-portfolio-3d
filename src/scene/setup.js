@@ -45,7 +45,6 @@ export function createAtmosphereGlow(
 }
 
 export function initScene() {
-  const container = document.getElementById("canvas-container");
   const scene = new THREE.Scene();
 
   // Camera
@@ -107,12 +106,12 @@ export function initScene() {
   // it would buy. Measured: enabling or disabling it changed nothing, because
   // it was never running.
   renderer.shadowMap.enabled = false;
-  container.appendChild(renderer.domElement);
+  // Attach only when the controls and gesture callbacks are ready.
 
   // Sky: baked once into a cube map rather than redrawn every frame.
   // See skybox.js — the procedural version cost about a third of the entire
   // frame to produce an image that never changed.
-  const sky = bakeStarfieldSky(renderer);
+  const sky = bakeStarfieldSky(renderer, isMobile ? 384 : 768);
   scene.background = sky.texture;
 
   // Lighting: the Sun does the shading. The ambient term is higher than

@@ -118,12 +118,14 @@ export function initRaycaster(
     const targetWorldPos = new THREE.Vector3();
     object.getWorldPosition(targetWorldPos);
 
-    const rad = Number(object.userData.radius) || 1.0;
-    let camOffsetDist = 12;
+    const rad =
+      (Number(object.userData.radius) || 1.0) *
+      (window.__isTrueScale ? object.scale.x : 1);
+    let camOffsetDist = Math.max(rad * 4.5, 1.8);
     if (object.userData.isSun) {
       camOffsetDist = 24;
     } else if (object.userData.id === "Saturn") {
-      camOffsetDist = Math.max(rad * 4.6, 12);
+      camOffsetDist = Math.max(rad * (window.innerWidth < 768 ? 11 : 6.35), 12);
     } else if (object.userData.isMoon) {
       camOffsetDist = Math.max(rad * 10.0, 5.0);
     } else if (object.userData.isStar) {
@@ -156,7 +158,7 @@ export function initRaycaster(
       finalCamPos = targetWorldPos
         .clone()
         .add(camDir.multiplyScalar(camOffsetDist));
-      finalCamPos.y += Math.max(rad * 1.6, 2.4);
+      finalCamPos.y += Math.max(rad * 1.2, 0.5);
     }
 
     if (!isMobile) {
@@ -166,16 +168,14 @@ export function initRaycaster(
       const distance = view.length();
       const right = view.normalize().cross(camera.up).normalize();
       const halfWidth =
-        distance *
-        Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2) *
-        camera.aspect;
+        distance * Math.tan(THREE.MathUtils.degToRad(50) / 2) * camera.aspect;
       const shift = right.multiplyScalar(halfWidth * PANEL_CLEARANCE);
       finalCamPos.add(shift);
       finalTargetPos.add(shift);
     } else {
       const verticalLift = object.userData.isSun
         ? 4.2
-        : Math.max(rad * 1.8, 2.5);
+        : Math.max(rad * 1.8, 0.4);
       finalTargetPos.y -= verticalLift * 0.45;
       finalCamPos.y += verticalLift * 0.45;
     }
@@ -208,6 +208,11 @@ export function initRaycaster(
   }
 
   return {
+    dispose() {
+      window.removeEventListener("pointerdown", onPointerDown);
+      window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("pointerup", onPointerUp);
+    },
     focusOnObject,
     raycastAt,
     getCurrentTarget: () => currentTarget,

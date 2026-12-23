@@ -10,6 +10,9 @@ export default [
   {
     ignores: [
       "dist/**",
+      ".local-archive/**",
+      ".taste-skill/**",
+      "audit-output/**",
       "node_modules/**",
       "public/**",
       "coverage/**",

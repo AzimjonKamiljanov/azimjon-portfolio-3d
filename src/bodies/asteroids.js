@@ -4,7 +4,9 @@ export function initAsteroidBelt(scene) {
   const asteroidBeltGroup = new THREE.Group();
   scene.add(asteroidBeltGroup);
 
-  const ASTEROID_COUNT = 1450;
+  const ASTEROID_COUNT = window.matchMedia("(pointer: coarse)").matches
+    ? 560
+    : 1450;
   const asteroidGeo = new THREE.DodecahedronGeometry(0.24, 1);
   const posAttr = asteroidGeo.attributes.position;
   for (let i = 0; i < posAttr.count; i++) {

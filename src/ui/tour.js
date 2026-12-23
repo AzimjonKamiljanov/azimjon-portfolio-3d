@@ -7,13 +7,13 @@ const tourStops = [
   { id: "Mercury" },
   { id: "Venus" },
   { id: "Earth" },
-  { id: "moon" },
   { id: "Mars" },
   { id: "Jupiter" },
   { id: "Saturn" },
   { id: "Uranus" },
   { id: "Neptune" },
   { id: "Pluto" },
+  { id: "moon" },
 ];
 
 export function initTour({
@@ -26,7 +26,7 @@ export function initTour({
   let tourIndex = 0;
   let isTourPaused = false;
   let tourProgressInterval = null;
-  const TOUR_STEP_DURATION_MS = 9000;
+  const TOUR_STEP_DURATION_MS = 7200;
   let tourStepStart = 0;
   let tourElapsed = 0;
 
@@ -123,7 +123,10 @@ export function initTour({
       if (tourProgressFill) tourProgressFill.style.width = `${pct}%`;
       if (tourElapsed >= totalDuration) {
         clearTourTimers();
-        nextTourStop();
+        if (tourIndex === tourStops.length - 1) {
+          exitTour();
+          onShowDetails(getObjectById("moon"));
+        } else nextTourStop();
       }
     }, 50);
   }
@@ -205,6 +208,34 @@ export function initTour({
     }
   }
 
+  window.addEventListener("keydown", (event) => {
+    if (
+      !isTourActive ||
+      event.defaultPrevented ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.target.closest?.(
+        "input,textarea,select,[contenteditable],dialog,[role=dialog]",
+      )
+    )
+      return;
+    const actions = {
+      ArrowLeft: prevTourStop,
+      ArrowRight: nextTourStop,
+      Escape: exitTour,
+    };
+    if (!event.target.closest?.("button,a")) actions[" "] = toggleTourPlayPause;
+    if (Object.hasOwn(actions, event.key)) {
+      event.preventDefault();
+      actions[event.key]();
+    }
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (!isTourActive || isTourPaused) return;
+    if (document.hidden) clearTourTimers();
+    else startTourCountdown();
+  });
   if (tourExitBtn) {
     tourExitBtn.addEventListener("click", (e) => {
       e.stopPropagation();

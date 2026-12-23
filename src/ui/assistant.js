@@ -13,6 +13,7 @@ import {
   getConfig,
   getPresence,
 } from "../api/client.js";
+import { matchProject, projectName } from "./worlds.js";
 import { createChallenge } from "./turnstile.js";
 
 const POLL_MS = 60_000;
@@ -32,6 +33,7 @@ export async function initAssistant({
   onLanguage,
   onPresence,
   openContact,
+  openProject,
 }) {
   const badge = document.getElementById("presence");
   const dock = document.getElementById("twin-dock");
@@ -144,6 +146,19 @@ export async function initAssistant({
       reply.textContent = result.text;
       messages.push({ role: "assistant", content: result.text });
       live.textContent = result.text;
+      const id = matchProject(question) ?? matchProject(result.text);
+      if (id && openProject) {
+        const action = document.createElement("button");
+        action.className = "project-flight";
+        action.type = "button";
+        action.textContent = `${projectName(id, getLang())} ↗`;
+        action.onclick = () => {
+          close();
+          openProject(id);
+        };
+        reply.append(action);
+        log.scrollTop = log.scrollHeight;
+      }
       if (result.degraded) {
         setNote(text.degraded, { label: text.contact, run: openContact });
       } else if (result.turnsLeft === 0) {

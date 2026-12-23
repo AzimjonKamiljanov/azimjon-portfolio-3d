@@ -43,7 +43,7 @@ export function createHeroView({
   function place() {
     const [turn, rise, distance] = isPhone()
       ? [-5, 17, 4.2]
-      : [-17.5, 18, 2.75];
+      : [-17.5, 18, 2.88];
     earth.getWorldPosition(center);
     wanted
       .copy(center)
@@ -68,7 +68,7 @@ export function createHeroView({
   function applyFrame() {
     const { innerWidth: w, innerHeight: h } = window;
     const x = isPhone() ? 0.1 * w : Math.min(0.2 * w, 340);
-    const y = isPhone() ? 0.45 * h : 0.25 * h;
+    const y = isPhone() ? 0.48 * h : 0.25 * h;
     camera.fov = homeFov + (HERO_FOV - homeFov) * blend;
     if (blend > 0) {
       camera.setViewOffset(w, h, -x * blend, -y * blend, w, h);

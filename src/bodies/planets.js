@@ -86,9 +86,9 @@ function createSaturnRingTexture() {
       continue;
     const microNoise = Math.sin(x * 0.45) * 0.08 + Math.sin(x * 1.4) * 0.04;
     if (microNoise > 0) {
-      ctx.fillStyle = `rgba(255, 245, 225, ${microNoise * 0.22})`;
+      ctx.fillStyle = `rgba(255, 245, 225, ${microNoise * 1.35})`;
     } else {
-      ctx.fillStyle = `rgba(30, 20, 10, ${-microNoise * 0.28})`;
+      ctx.fillStyle = `rgba(30, 20, 10, ${-microNoise * 1.65})`;
     }
     ctx.fillRect(x, 0, 1, canvas.height);
   }
@@ -315,7 +315,7 @@ export function initPlanets(
       false,
       0,
     );
-    const orbitPoints = orbitCurve.getPoints(128);
+    const orbitPoints = orbitCurve.getPoints(384);
     const orbitGeo = new THREE.BufferGeometry().setFromPoints(
       orbitPoints.map((p) => new THREE.Vector3(p.x, 0, p.y)),
     );
@@ -353,6 +353,10 @@ export function initPlanets(
       const tex = textureLoader.load(`assets/${cfg.texture}`);
       tex.colorSpace = THREE.SRGBColorSpace;
       matOptions.map = tex;
+      if (["Mercury", "Mars", "Pluto"].includes(cfg.id)) {
+        matOptions.bumpMap = tex;
+        matOptions.bumpScale = 0.012;
+      }
     }
 
     const planetMat = cfg.isEarth
@@ -395,6 +399,8 @@ export function initPlanets(
       moonTex.colorSpace = THREE.SRGBColorSpace;
       const moonMat = new THREE.MeshStandardMaterial({
         map: moonTex,
+        bumpMap: moonTex,
+        bumpScale: 0.004,
         roughness: 0.95,
         metalness: 0.05,
       });
@@ -419,14 +425,41 @@ export function initPlanets(
       const saturnRingTex = createSaturnRingTexture();
       const saturnRingMat = new THREE.MeshStandardMaterial({
         map: saturnRingTex,
+        emissive: 0xf2d4ad,
+        emissiveMap: saturnRingTex,
+        emissiveIntensity: 0.16,
         side: THREE.DoubleSide,
         transparent: true,
-        opacity: 0.92,
+        opacity: 0.96,
         roughness: 0.65,
         metalness: 0.1,
         depthWrite: true,
       });
+      // Analytic planet shadow on the rings. The point light is the Sun at world origin.
+      saturnRingMat.onBeforeCompile = (shader) => {
+        shader.uniforms.globeCenter = { value: new THREE.Vector3() };
+        shader.uniforms.globeRadius = { value: cfg.radius };
+        saturnRingMat.userData.shadow = shader.uniforms;
+        shader.vertexShader = `varying vec3 ringWorld;\n${shader.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\n ringWorld=(modelMatrix*vec4(position,1.)).xyz;")}`;
+        shader.fragmentShader = `uniform vec3 globeCenter; uniform float globeRadius; varying vec3 ringWorld;\n${shader.fragmentShader.replace(
+          "#include <opaque_fragment>",
+          `
+          vec3 toGlobe=globeCenter-ringWorld;
+          vec3 toLight=normalize(-ringWorld);
+          float t=dot(toGlobe,toLight);
+          float d=length(toGlobe-toLight*max(t,0.))/globeRadius;
+          outgoingLight*=mix(.09,1.,smoothstep(.95,1.04,d));
+          #include <opaque_fragment>`,
+        )}`;
+      };
       const saturnRing = new THREE.Mesh(saturnRingGeo, saturnRingMat);
+      saturnRing.onBeforeRender = () => {
+        const u = saturnRingMat.userData.shadow;
+        if (u) {
+          planet.getWorldPosition(u.globeCenter.value);
+          u.globeRadius.value = cfg.radius * planet.scale.x;
+        }
+      };
       saturnRing.rotation.x = Math.PI / 2;
       planet.add(saturnRing);
     }
@@ -473,6 +506,8 @@ export function initPlanets(
 
     interactableObjects.push(planet);
     planetMeshes.push({
+      near: planetGeo,
+      far: new THREE.SphereGeometry(cfg.radius, 24, 16),
       mesh: planet,
       orbitGroup,
       speed: cfg.speed,
@@ -488,15 +523,17 @@ export function initPlanets(
     enlarge = false,
   ) {
     flow.value += delta;
+    earth.material.uniforms.uWind.value = (time * 0.00065) % 1;
     // From far above, planets at their close-up size are only dots.
     if (!isTrueScale) {
       const size = enlarge ? 1.8 : 1;
-      const ease = 1 - Math.exp(-delta * 4);
+      const ease = delta === 0 ? 1 : 1 - Math.exp(-delta * 4);
       for (const { mesh } of planetMeshes) {
         mesh.scale.setScalar(mesh.scale.x + (size - mesh.scale.x) * ease);
       }
     }
     planetMeshes.forEach((p) => {
+      p.mesh.geometry = enlarge ? p.far : p.near;
       p.orbitGroup.rotation.y += p.speed * delta * 12 * orbitMultiplier;
       if (!(holdEarth && p.mesh === earth)) p.mesh.rotation.y += delta * 0.45;
     });
@@ -505,6 +542,10 @@ export function initPlanets(
       moonGroup.rotation.y += delta * 0.65 * orbitMultiplier;
       // Tidally locked to Earth: synchronous rotation
       moonMesh.rotation.y = Math.PI;
+      moonMesh.getWorldPosition(earth.material.uniforms.uMoon.value);
+      earth.material.uniforms.uMoonRadius.value = holdEarth
+        ? 0
+        : 0.38 * moonMesh.scale.x;
     }
   }
 
@@ -521,11 +562,11 @@ export function initPlanets(
         Venus: 0.95,
         Earth: 1.0,
         Mars: 0.53,
-        Jupiter: 3.8,
-        Saturn: 3.2,
-        Uranus: 1.8,
-        Neptune: 1.75,
-        Pluto: 0.25,
+        Jupiter: 11.21,
+        Saturn: 9.45,
+        Uranus: 4.01,
+        Neptune: 3.88,
+        Pluto: 0.186,
       };
 
       planetMeshes.forEach((p) => {
@@ -533,7 +574,7 @@ export function initPlanets(
         if (!pid) return;
         if (isTrueScale) {
           const factor =
-            (trueScales[pid] || 1.0) / (p.mesh.userData.radius || 1.0);
+            (0.5 * (trueScales[pid] || 1.0)) / (p.mesh.userData.radius || 1.0);
           p.mesh.scale.set(factor, factor, factor);
         } else {
           p.mesh.scale.set(1.0, 1.0, 1.0);
@@ -542,13 +583,16 @@ export function initPlanets(
 
       if (moonMesh) {
         if (isTrueScale) {
-          const moonFactor = 0.27 / 0.38;
+          const moonFactor = 0.135 / 0.38;
           moonMesh.scale.set(moonFactor, moonFactor, moonFactor);
         } else {
           moonMesh.scale.set(1.0, 1.0, 1.0);
         }
       }
 
+      document
+        .getElementById("scale-switch")
+        ?.setAttribute("aria-pressed", String(isTrueScale));
       return isTrueScale;
     };
   }

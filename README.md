@@ -1,10 +1,18 @@
-# 🪐 3D Solar System Developer Portfolio
+# Azimjon / Orbit · 3D Solar System Developer Portfolio
 
 > **Azimjon Kamiljanov** — AI & Full-Stack Developer (Student)  
 > 🎓 2nd-year AI Student at **PDP University** • Cybersecurity Student at **School 21 Tashkent**  
 > 🌐 **Live Site:** [https://azimjon.dev](https://azimjon.dev)
 
-![3D Solar System Developer Portfolio](docs/screenshots/desktop_overview_clean.png)
+![Earth above Tashkent](docs/screenshots/orbit-1440.jpg)
+
+## Orbit V4
+
+The opening view is Earth at night above Tashkent. Use the project rail, open the solar system at `/#system`, or visit `/?view=profile&lang=en` for the static profile without loading Three.js. The menu switches between a staged sunrise and an approximate UTC daylight model. **Ultra** loads a higher resolution KTX2 night map on demand. **Auto** adapts resolution and bloom to measured frame time.
+
+X-Ray panels contain local demonstrations. The GitHub hashes are revision links checked on 2026-12-23. The optional Worker assistant can offer navigation to a project, with the visitor choosing whether to open it. Vite serves an offline capabilities response and rejects contact delivery. Run the Worker with its own configuration to test delivery.
+
+See [Orbit verification and release notes](docs/ORBIT.md).
 
 ---
 
@@ -33,7 +41,7 @@ An interactive, high-performance 3D WebGL Solar System portfolio showcasing AI e
   | 👎 Thumbs down | Close the top panel / go back                                   |
   | 👌 OK          | Project catalog                                                 |
   | 🤙 Shaka       | Contact terminal                                                |
-  | 🤘 Horns       | Astronomical scale                                              |
+  | 🤘 Horns       | Relative planet sizes                                           |
 
   Every hold action fills a progress bar and every dwell fills a ring, so the
   wait is never mistaken for a dead control. Sensitivity, dwell time, hold
@@ -123,7 +131,7 @@ cd azimjon-portfolio-3d
 # Install dependencies
 npm install
 
-# Start local development server (http://localhost:8080)
+# Start local development server (http://127.0.0.1:8197)
 npm run dev
 ```
 
@@ -146,7 +154,7 @@ npm test
 # Browser E2E acceptance tests (Playwright)
 npm run test:e2e
 
-# If port 8080 is taken: PW_PORT=8173 npm run test:e2e:functional
+# If port 8198 is taken: PW_PORT=8173 npm run test:e2e:functional
 
 # Regenerate the text version in index.html after editing the data files
 npm run prerender

@@ -884,7 +884,12 @@ async function loadVisionTasks() {
   return landmarkerInstance;
 }
 
+let cameraEpoch = 0,
+  pending = false;
 export async function startGestureControl() {
+  if (pending || isGestureActive) return false;
+  const epoch = ++cameraEpoch;
+  pending = true;
   const hud = document.getElementById("gesture-hud");
   const video = document.getElementById("gesture-video");
   const toggleBtn = document.getElementById("gesture-toggle-btn");
@@ -915,7 +920,9 @@ export async function startGestureControl() {
 
     try {
       await loadVisionTasks();
+      if (epoch !== cameraEpoch) return false;
     } catch (modelErr) {
+      if (epoch !== cameraEpoch) return false;
       console.error("Failed to load vision model:", modelErr);
       updateHudUI("error", trans.errorWasm, "⚠️", true);
       return false;
@@ -925,7 +932,7 @@ export async function startGestureControl() {
     // the pixels the model actually sees, and fingertip error at QVGA was the
     // dominant source of pinch and pointing drift. These are hints, so a
     // webcam that cannot deliver them returns its closest mode instead.
-    gestureStream = await navigator.mediaDevices.getUserMedia({
+    const stream = await navigator.mediaDevices.getUserMedia({
       video: {
         width: { ideal: 640, min: 320 },
         height: { ideal: 480, min: 240 },
@@ -935,9 +942,15 @@ export async function startGestureControl() {
       audio: false,
     });
 
+    if (epoch !== cameraEpoch) {
+      stream.getTracks().forEach((track) => track.stop());
+      return false;
+    }
+    gestureStream = stream;
     if (video) {
-      video.srcObject = gestureStream;
+      video.srcObject = stream;
       await video.play();
+      if (epoch !== cameraEpoch) return false;
     }
 
     isGestureActive = true;
@@ -950,7 +963,7 @@ export async function startGestureControl() {
     let lastVideoTime = -1;
 
     function frameLoop(now, metadata) {
-      if (!isGestureActive) return;
+      if (!isGestureActive || epoch !== cameraEpoch) return;
 
       const currentTime = metadata ? metadata.mediaTime : video.currentTime;
       if (
@@ -986,6 +999,10 @@ export async function startGestureControl() {
 
     return true;
   } catch (err) {
+    if (epoch !== cameraEpoch) return false;
+    gestureStream?.getTracks().forEach((track) => track.stop());
+    gestureStream = null;
+    if (video) video.srcObject = null;
     console.error("Camera access error:", err);
     const isDenied =
       err.name === "NotAllowedError" || err.name === "PermissionDeniedError";
@@ -1005,10 +1022,14 @@ export async function startGestureControl() {
       toggleBtn.setAttribute("aria-pressed", "false");
     }
     return false;
+  } finally {
+    if (epoch === cameraEpoch) pending = false;
   }
 }
 
 export function stopGestureControl() {
+  cameraEpoch++;
+  pending = false;
   isGestureActive = false;
   if (animFrameId) {
     cancelAnimationFrame(animFrameId);
@@ -1053,7 +1074,7 @@ export function stopGestureControl() {
 }
 
 export function toggleGestureControl() {
-  if (isGestureActive) {
+  if (isGestureActive || pending) {
     stopGestureControl();
     return false;
   }
@@ -1077,6 +1098,15 @@ export function toggleGestureControl() {
 
 export function initGestureControl(handlers = {}) {
   callbacks = { ...callbacks, ...handlers };
+  const lifetime = new AbortController();
+  const { signal } = lifetime;
+  window.addEventListener(
+    "pagehide",
+    () => {
+      if (pending || isGestureActive) stopGestureControl();
+    },
+    { signal },
+  );
 
   const gestureToggleBtn = document.getElementById("gesture-toggle-btn");
   const gestureCloseBtn = document.getElementById("gesture-close-btn");
@@ -1085,37 +1115,53 @@ export function initGestureControl(handlers = {}) {
   const consentDenyBtn = document.getElementById("gesture-consent-deny");
 
   if (consentAllowBtn && consentModal) {
-    consentAllowBtn.addEventListener("click", () => {
-      try {
-        window.sessionStorage.setItem("gesture_consent_granted", "true");
-      } catch {
-        // Consent still applies to this page view, just not the next one.
-      }
-      consentModal.classList.add("hidden");
-      startGestureControl();
-    });
+    consentAllowBtn.addEventListener(
+      "click",
+      () => {
+        try {
+          window.sessionStorage.setItem("gesture_consent_granted", "true");
+        } catch {
+          // Consent still applies to this page view, just not the next one.
+        }
+        consentModal.classList.add("hidden");
+        startGestureControl();
+      },
+      { signal },
+    );
   }
 
   if (consentDenyBtn && consentModal) {
-    consentDenyBtn.addEventListener("click", () => {
-      consentModal.classList.add("hidden");
-      gestureToggleBtn?.classList.remove("active");
-    });
+    consentDenyBtn.addEventListener(
+      "click",
+      () => {
+        consentModal.classList.add("hidden");
+        gestureToggleBtn?.classList.remove("active");
+      },
+      { signal },
+    );
   }
 
   if (gestureToggleBtn) {
     gestureToggleBtn.setAttribute("aria-pressed", "false");
-    gestureToggleBtn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      toggleGestureControl();
-    });
+    gestureToggleBtn.addEventListener(
+      "click",
+      (e) => {
+        e.stopPropagation();
+        toggleGestureControl();
+      },
+      { signal },
+    );
   }
 
   if (gestureCloseBtn) {
-    gestureCloseBtn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      stopGestureControl();
-    });
+    gestureCloseBtn.addEventListener(
+      "click",
+      (e) => {
+        e.stopPropagation();
+        stopGestureControl();
+      },
+      { signal },
+    );
   }
 
   // Test injection hook for E2E and visual tests.
@@ -1143,6 +1189,12 @@ export function initGestureControl(handlers = {}) {
   };
 
   return {
+    dispose() {
+      lifetime.abort();
+      if (isGestureActive || pending) stopGestureControl();
+      window.removeEventListener("resize", refreshViewport);
+      window.visualViewport?.removeEventListener("resize", refreshViewport);
+    },
     start: startGestureControl,
     stop: stopGestureControl,
     toggle: toggleGestureControl,

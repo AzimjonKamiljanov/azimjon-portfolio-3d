@@ -83,9 +83,10 @@ void main() {
             + flare(p, vec3(-0.8, -0.2, -0.45), 0.18, t);
   colour += vec3(1.3, 0.95, 0.4) * hot;
 
-  // The bright ring at the edge of the disc.
+  // Warmer photosphere with a bright centre and cooler limb.
   float facing = clamp(dot(vNormalW, normalize(cameraPosition - vWorld)), 0.0, 1.0);
   float edge = 1.0 - facing;
+  colour += vec3(1.03,0.65,0.32)*pow(facing,1.3)*(.82+grain*.38);
   colour += vec3(0.55, 0.3, 0.015) * pow(edge, 2.2);
   colour += vec3(0.6, 0.45, 0.07) * pow(edge, 7.0);
 

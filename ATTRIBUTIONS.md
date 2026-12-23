@@ -72,3 +72,9 @@ The portfolio showcases systems and implementations built upon these open-source
 11. **Nmap Security Scanner** — Gordon Lyon (Fyodor) (Nmap Public Source License)
 12. **sqlmap** — Bernardo Damele Assumpcao & Miroslav Stampar (GPLv2+)
 13. **Metasploit Framework** — Rapid7 LLC (BSD 3-Clause)
+
+## Orbit V4
+
+- The cloud mask and ocean specular mask in `public/assets` come from the project's earlier NASA Visible Earth and Blue Marble assets. The cloud texture stores coverage in its alpha channel.
+- `earth_night_3600.ktx2` is a mipmapped conversion of the NASA Black Marble 2016 source credited above. It is used in Ultra mode.
+- Basis Universal transcoder files are distributed with Three.js under the [Apache 2.0 license](public/assets/basis/LICENSE.txt). The conversion used Basis Universal 1.16.4 with `-ktx2 -mipmap -q 180`.
